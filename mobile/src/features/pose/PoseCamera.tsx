@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
-import { PermissionsAndroid, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Image, PermissionsAndroid, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
 import { T } from '@/components/ui';
@@ -13,6 +13,12 @@ import { POSE_HTML } from './pose-html';
 import type { CameraStatus, PoseCameraProps } from './types';
 
 type Status = CameraStatus;
+
+/** Start pose outline shown on the camera until counting starts. */
+const OUTLINE = {
+  pushup: require('../../../assets/images/guide/pushup-outline.png'),
+  squat: require('../../../assets/images/guide/squat-outline.png'),
+};
 
 const GUIDE: Record<PoseCameraProps['exercise'], string> = {
   pushup:
@@ -179,6 +185,11 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
         style={styles.web}
         containerStyle={styles.web}
       />
+      {status === 'running' && !counting && (
+        <View pointerEvents="none" style={styles.outlineWrap}>
+          <Image source={OUTLINE[exercise]} style={styles.outline} resizeMode="contain" />
+        </View>
+      )}
       {status === 'running' && guide && !guide.ok && (
         <View pointerEvents="none" style={styles.banner}>
           {guide.arrow && <Ionicons name={guide.arrow === 'back' ? 'resize' : 'enter-outline'} size={22} color={colors.paper} />}
@@ -215,6 +226,8 @@ const styles = StyleSheet.create({
   /** Take the height the parent gives instead of a fixed aspect ratio. */
   fill: { flex: 1, aspectRatio: undefined, minHeight: 200 },
   web: { flex: 1, backgroundColor: colors.ink },
+  outlineWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingTop: 56, paddingBottom: 48 },
+  outline: { width: '70%', height: '100%', opacity: 0.4 },
   banner: {
     position: 'absolute',
     top: 12,
