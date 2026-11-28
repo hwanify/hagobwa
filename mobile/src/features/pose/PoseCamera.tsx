@@ -4,12 +4,11 @@ import { PermissionsAndroid, Platform, Pressable, StyleSheet, View } from 'react
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
 import { T } from '@/components/ui';
-import { GuideVoice, guideFor, type Guide } from '@/core/guide';
+import { guideFor, type Guide } from '@/core/guide';
 import { HINT_TEXT, RepCounter, type Landmark } from '@/core/repCounter';
-import { say, tapFeedback } from '@/platform/feedback';
+import { tapFeedback } from '@/platform/feedback';
 import { colors, font } from '@/theme';
 
-import { StartPose } from './Figures';
 import { POSE_HTML } from './pose-html';
 import type { CameraStatus, PoseCameraProps } from './types';
 
@@ -38,7 +37,7 @@ type Msg =
  * it posts joint positions back here and the shared, unit-tested RepCounter counts reps.
  * Video stays on the device. The model (~6 MB) downloads once and is then cached.
  */
-export default function PoseCamera({ exercise, onRep, autoStart = false, onStatus, fill = false, voice = false }: PoseCameraProps & { fill?: boolean }) {
+export default function PoseCamera({ exercise, onRep, autoStart = false, onStatus, fill = false }: PoseCameraProps & { fill?: boolean }) {
   const webRef = useRef<WebView>(null);
   const counterRef = useRef(new RepCounter(exercise));
   const onRepRef = useRef(onRep);
@@ -51,19 +50,15 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
   const [status, setStatus] = useState<Status>('idle');
   const [hint, setHint] = useState('');
   const [angle, setAngle] = useState<number | null>(null);
-  // Setup directions on the camera (and out loud) until counting runs.
+  // Setup directions on the camera until counting runs.
   const [guide, setGuide] = useState<Guide | null>(null);
   const [counting, setCounting] = useState(false);
-  const guideVoiceRef = useRef(new GuideVoice());
-  const voiceRef = useRef(voice);
-  voiceRef.current = voice;
 
   useEffect(() => {
     onRepRef.current = onRep;
   }, [onRep]);
   useEffect(() => {
     counterRef.current.setExercise(exercise);
-    guideVoiceRef.current.reset();
     inject(`window.hagoSetExercise && window.hagoSetExercise('${exercise}')`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise]);
@@ -83,7 +78,6 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
       }
     }
     counterRef.current.reset();
-    guideVoiceRef.current.reset();
     setCounting(false);
     setGuide(null);
     setReadyRef.current = false;
@@ -153,13 +147,7 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
           webRef.current?.injectJavaScript(`window.hagoSetReady && window.hagoSetReady(${u.ready});true;`);
           if (u.ready) tapFeedback();
         }
-        // Directions out loud while getting into position (the screen is often out of sight);
-        // once counting, only "시작!" so nothing talks over the count.
         const g = guideFor(exerciseRef.current, u.hint, u.ready);
-        if (!u.ready || g.ok) {
-          const line = guideVoiceRef.current.update(g, msg.ts);
-          if (line && voiceRef.current) say(line);
-        }
         if (u.repCompleted) {
           onRepRef.current();
           webRef.current?.injectJavaScript('window.hagoFlash && window.hagoFlash();true;');
@@ -191,11 +179,6 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
         style={styles.web}
         containerStyle={styles.web}
       />
-      {status === 'running' && !counting && (
-        <View pointerEvents="none" style={styles.silhouette}>
-          <StartPose exercise={exercise} color="rgba(255,255,255,0.9)" size={200} opacity={0.28} />
-        </View>
-      )}
       {status === 'running' && guide && !guide.ok && (
         <View pointerEvents="none" style={styles.banner}>
           {guide.arrow && <Ionicons name={guide.arrow === 'back' ? 'resize' : 'enter-outline'} size={22} color={colors.paper} />}
@@ -232,7 +215,6 @@ const styles = StyleSheet.create({
   /** Take the height the parent gives instead of a fixed aspect ratio. */
   fill: { flex: 1, aspectRatio: undefined, minHeight: 200 },
   web: { flex: 1, backgroundColor: colors.ink },
-  silhouette: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   banner: {
     position: 'absolute',
     top: 12,

@@ -170,7 +170,7 @@ export default function Workout() {
 
       {/* The camera takes whatever height is left, so everything fits on one screen. */}
       <View style={{ flex: 1, marginTop: 12 }}>
-        <PoseCamera exercise={exercise} onRep={addRep} onStatus={setCamera} autoStart fill voice={sound && !guideOpen} />
+        <PoseCamera exercise={exercise} onRep={addRep} onStatus={setCamera} autoStart fill />
       </View>
 
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 12 }}>

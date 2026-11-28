@@ -1,22 +1,25 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, T } from '@/components/ui';
 import type { ExerciseId } from '@/core/rates';
 import { colors } from '@/theme';
 
-import { PhonePlacement, StartPose } from './Figures';
+const ART: Record<ExerciseId, { place: number; view: number }> = {
+  pushup: { place: require('../../../assets/images/guide/pushup-place.jpg'), view: require('../../../assets/images/guide/pushup-view.jpg') },
+  squat: { place: require('../../../assets/images/guide/squat-place.jpg'), view: require('../../../assets/images/guide/squat-view.jpg') },
+};
 
 const STEPS: Record<ExerciseId, { title: string; body: string }[]> = {
   pushup: [
     { title: '폰을 바닥에 세워요', body: '엎드렸을 때 머리 앞 50cm쯤에 화면이 나를 보게 세워요. 세울 곳이 없으면 물병이나 신발에 기대 두세요.' },
     { title: '머리와 양손이 보이게', body: '엎드려서 화면에 머리, 어깨, 양손이 다 들어오는지 봐요. 옆에서 찍어도 돼요.' },
-    { title: '팔 펴고 1초 멈추면 시작', body: '선이 빨갛게 바뀌고 "시작!" 소리가 나면 세기 시작해요. 엎드려 있어도 소리로 알려 줘요.' },
+    { title: '팔 펴고 1초 멈추면 시작', body: '몸 위의 선이 빨갛게 바뀌고 진동이 오면 세기 시작해요.' },
   ],
   squat: [
     { title: '폰을 두세 걸음 앞에', body: '바닥이나 낮은 곳에 화면이 나를 보게 세워요. 세울 곳이 없으면 물병이나 신발에 기대 두세요.' },
     { title: '머리부터 발끝까지 보이게', body: '화면에 온몸이 들어오게 서요. 옆이나 비스듬히 찍어도 돼요.' },
-    { title: '바로 서서 1초 멈추면 시작', body: '선이 빨갛게 바뀌고 "시작!" 소리가 나면 세기 시작해요. 허벅지가 바닥과 나란할 만큼 앉아야 1회예요.' },
+    { title: '바로 서서 1초 멈추면 시작', body: '몸 위의 선이 빨갛게 바뀌고 진동이 오면 세기 시작해요. 허벅지가 바닥과 나란할 만큼 앉아야 1회예요.' },
   ],
 };
 
@@ -44,12 +47,11 @@ export default function SetupGuide({ exercise, visible, onClose }: { exercise: E
             </Pressable>
           </View>
 
-          <View style={styles.art}>
-            {step === 0 ? (
-              <PhonePlacement exercise={exercise} ink={colors.ink} accent={colors.red} width={280} />
-            ) : (
-              <View style={styles.screen}>
-                <StartPose exercise={exercise} color={step === 2 ? '#FF5A5F' : 'rgba(255,255,255,0.85)'} size={150} />
+          <View style={[styles.art, step === 2 && styles.artCounting]}>
+            <Image source={step === 0 ? ART[exercise].place : ART[exercise].view} style={styles.img} resizeMode="cover" />
+            {step === 2 && (
+              <View style={styles.badge}>
+                <T style={styles.badgeText}>세는 중</T>
               </View>
             )}
           </View>
@@ -75,8 +77,11 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   count: { color: colors.mute, fontWeight: '700', fontSize: 13 },
   skip: { color: colors.mute, fontSize: 13, fontWeight: '600' },
-  art: { height: 170, alignItems: 'center', justifyContent: 'center' },
-  screen: { width: 150, height: 170, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  art: { width: '100%', aspectRatio: 900 / 605, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.ground },
+  artCounting: { borderWidth: 3, borderColor: colors.red },
+  img: { width: '100%', height: '100%' },
+  badge: { position: 'absolute', top: 10, left: 10, backgroundColor: colors.red, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  badgeText: { color: colors.white, fontSize: 12, fontWeight: '800' },
   title: { fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
   body: { fontSize: 15, lineHeight: 22, color: colors.mute },
   dots: { flexDirection: 'row', gap: 6, justifyContent: 'center', marginVertical: 6 },
