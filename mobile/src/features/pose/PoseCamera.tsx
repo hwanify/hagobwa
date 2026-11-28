@@ -196,7 +196,6 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
           <T style={styles.bannerText}>{guide.title}</T>
         </View>
       )}
-      {status === 'running' && counting && <View pointerEvents="none" style={styles.readyBorder} />}
       {status !== 'running' ? (
         <View style={styles.overlay}>
           <Pressable accessibilityRole="button" onPress={start} disabled={status === 'loading'} style={styles.startBtn}>
@@ -227,7 +226,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, aspectRatio: undefined, minHeight: 200 },
   web: { flex: 1, backgroundColor: colors.ink },
   outlineWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingTop: 56, paddingBottom: 48 },
-  outline: { width: '70%', height: '100%', opacity: 0.4 },
+  outline: { width: '70%', height: '100%', opacity: 0.45 },
   banner: {
     position: 'absolute',
     top: 12,
@@ -241,7 +240,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22,24,27,0.8)',
   },
   bannerText: { color: colors.paper, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
-  readyBorder: { ...StyleSheet.absoluteFill, borderRadius: 18, borderWidth: 3, borderColor: 'rgba(255,90,95,0.85)' },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 20, backgroundColor: 'rgba(22,24,27,0.55)' },
   startBtn: { backgroundColor: colors.paper, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
   startText: { fontWeight: '700', fontSize: 14 },

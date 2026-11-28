@@ -1,7 +1,7 @@
 # url  dest  md5 — downloaded by .github/workflows/fetch-assets.yml and committed
 https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/92d067e1-2061-4ed5-8c05-16e17829d7b9.jpg mobile/assets/images/guide/pushup-place.jpg d7582c3e8f685708ab935486456c6c23
 https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/7e3f09da-631a-4f33-8ce4-808633547992.jpg mobile/assets/images/guide/squat-place.jpg 28c359f2adb650c101d2db178632b8b7
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/edf2c562-d214-4dc7-ba34-a54d30085ceb.jpg mobile/assets/images/guide/pushup-view.jpg ce1723877f8727f79efdb0aa8faf4398
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/a13ca48a-6795-4fa7-8bc3-24d7b5c12d0c.jpg mobile/assets/images/guide/squat-view.jpg c10b52117fb6c606fde01cbbc54d5e01
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/01557afb-c4b0-437c-9fd1-822eb81ebe4f.png mobile/assets/images/guide/pushup-outline.png edbdf73e888cc0daf0156c3b36573535
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/9c737801-2a81-4431-8c3e-919c4c887c31.png mobile/assets/images/guide/squat-outline.png 8ec77f40576c2fe3114264931b3c5028
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/7f8b98ea-1294-4dad-86f5-e64a5b5e820e.jpg mobile/assets/images/guide/pushup-view.jpg c49b2a1b42465722723b6860659a5ff3
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/f4d91f6c-8088-4877-a4c4-16c4027db9d6.jpg mobile/assets/images/guide/squat-view.jpg 3d2a8ecb0fb0ccf72f29cab05a598e5c
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/d4df1acc-10ef-4971-82d9-deb0fb85fd68.png mobile/assets/images/guide/pushup-outline.png e313b98283630a7bd5144012cba74dce
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/e717046b-4f99-4bc8-beef-c5bde967bab4.png mobile/assets/images/guide/squat-outline.png 23ea7ea00baec9e87a1c6b48ba7ad88e

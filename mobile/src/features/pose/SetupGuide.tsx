@@ -47,7 +47,7 @@ export default function SetupGuide({ exercise, visible, onClose }: { exercise: E
             </Pressable>
           </View>
 
-          <View style={[styles.art, step === 2 && styles.artCounting]}>
+          <View style={styles.art}>
             <Image source={step === 0 ? ART[exercise].place : ART[exercise].view} style={styles.img} resizeMode="cover" />
             {step === 2 && (
               <View style={styles.badge}>
@@ -78,7 +78,6 @@ const styles = StyleSheet.create({
   count: { color: colors.mute, fontWeight: '700', fontSize: 13 },
   skip: { color: colors.mute, fontSize: 13, fontWeight: '600' },
   art: { width: '100%', aspectRatio: 900 / 605, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.ground },
-  artCounting: { borderWidth: 3, borderColor: colors.red },
   img: { width: '100%', height: '100%' },
   badge: { position: 'absolute', top: 10, left: 10, backgroundColor: colors.red, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   badgeText: { color: colors.white, fontSize: 12, fontWeight: '800' },
