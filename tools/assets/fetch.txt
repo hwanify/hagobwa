@@ -1,5 +1,7 @@
 # url  dest  md5 — downloaded by .github/workflows/fetch-assets.yml and committed
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/f8e0bd87-f4b4-4157-ba3c-ced3e42421ee.jpg mobile/assets/images/guide/pushup-place.jpg 8a16ed65fb9f1b0b375ebee0d121953b
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/6da7792c-001b-4915-9d20-bf7eb0abf35b.jpg mobile/assets/images/guide/squat-place.jpg a97c4588ab2c3d9f2e4b911c02e6309f
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/17055ac9-5a07-48df-b0e1-5180f6b88ba6.jpg mobile/assets/images/guide/pushup-view.jpg c61710c0a4d3cd52dc9a249c1348702b
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/c32877c6-7005-4a96-95ee-c9f069093f69.jpg mobile/assets/images/guide/squat-view.jpg 0ba8f749eb848b87f8959925d0d933d5
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/82a2c084-9f49-47c2-91b9-b58ab6e2306b.jpg mobile/assets/images/guide/pushup-place.jpg 86c6c01365d7a0093ec612c48cdfab0a
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/60b22bc9-de18-419f-9c49-a048003d0c49.jpg mobile/assets/images/guide/squat-place.jpg 0240247ca6c44e40746f130b07487e6e
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/0b1dd4cd-f47b-45c3-81a1-25fd8e17d519.jpg mobile/assets/images/guide/pushup-view.jpg bb3b24e88bc7fb42c04f4b48dc6a0a6c
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/34a7595f-757d-46fe-a4f9-b243421f6156.jpg mobile/assets/images/guide/squat-view.jpg 954ddbe9a8549ee289ae3896397ac1fd
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/85e53485-6568-48b2-b94f-4cc54d0af709.png mobile/assets/images/guide/pushup-outline.png 5a0a5326a1f37e8e8b60323dec01fe57
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/8444443a-9376-4725-b9f9-1ca6c6f41d13.png mobile/assets/images/guide/squat-outline.png 9224ae5eda882dcfff39c7311be28602
