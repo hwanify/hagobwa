@@ -1,0 +1,31 @@
+name: fetch-assets
+# Brings generated images listed in tools/assets/fetch.txt into the repo (checked by md5)
+# and commits them to the branch that changed the list. Not on main.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/assets/fetch.txt']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          grep -v '^#' tools/assets/fetch.txt | while read -r url dest sum; do
+            [ -z "$url" ] && continue
+            mkdir -p "$(dirname "$dest")"
+            curl -sfL -o "$dest" "$url"
+            echo "$sum  $dest" | md5sum -c -
+          done
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A mobile/assets
+          git commit -m "Assets from tools/assets/fetch.txt" || exit 0
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

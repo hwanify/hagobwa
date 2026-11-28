@@ -1,0 +1,5 @@
+# url  dest  md5 — downloaded by .github/workflows/fetch-assets.yml and committed
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/f8e0bd87-f4b4-4157-ba3c-ced3e42421ee.jpg mobile/assets/images/guide/pushup-place.jpg 8a16ed65fb9f1b0b375ebee0d121953b
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/6da7792c-001b-4915-9d20-bf7eb0abf35b.jpg mobile/assets/images/guide/squat-place.jpg a97c4588ab2c3d9f2e4b911c02e6309f
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/17055ac9-5a07-48df-b0e1-5180f6b88ba6.jpg mobile/assets/images/guide/pushup-view.jpg c61710c0a4d3cd52dc9a249c1348702b
+https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/c32877c6-7005-4a96-95ee-c9f069093f69.jpg mobile/assets/images/guide/squat-view.jpg 0ba8f749eb848b87f8959925d0d933d5
