@@ -8,6 +8,7 @@ import { Button, Mono, Muted, Row, Screen, Segmented, T } from '@/components/ui'
 import { formatDuration } from '@/core/format';
 import { earnedSeconds, EXERCISES, type ExerciseId } from '@/core/rates';
 import PoseCamera from '@/features/pose/PoseCamera';
+import SetupGuide from '@/features/pose/SetupGuide';
 import type { CameraStatus } from '@/features/pose/types';
 import { closeScreen, goHome } from '@/navigation';
 import { preloadCounts, releaseCounts, sayCount, tapFeedback } from '@/platform/feedback';
@@ -25,11 +26,18 @@ export default function Workout() {
   const sound = useAppStore((s) => s.sound);
   const update = useAppStore((s) => s.updateSettings);
   const logWorkout = useAppStore((s) => s.logWorkout);
+  const guideSeen = useAppStore((s) => s.guideSeen);
 
   const [exercise, setExercise] = useState<ExerciseId>('pushup');
   const [count, setCount] = useState(0);
   const [pulse, setPulse] = useState(0);
   const [camera, setCamera] = useState<CameraStatus>('idle');
+  // First time with each exercise: where the phone goes and how to start. "?" shows it again.
+  const [guideOpen, setGuideOpen] = useState(() => !guideSeen.includes('pushup'));
+  const closeGuide = () => {
+    setGuideOpen(false);
+    if (!useAppStore.getState().guideSeen.includes(exercise)) update({ guideSeen: [...useAppStore.getState().guideSeen, exercise] });
+  };
 
   // The phone sits on the floor untouched during a set: don't let the screen lock,
   // and don't let an app update restart in the middle of counting.
@@ -101,6 +109,7 @@ export default function Workout() {
     const go = () => {
       setExercise(e);
       reset();
+      if (!useAppStore.getState().guideSeen.includes(e)) setGuideOpen(true);
     };
     if (count === 0) return go();
     ask('종목을 바꿀까요?', `지금까지 한 ${count}회는 사라져요.${gainPreview > 0 ? ' 먼저 충전하기를 누르면 저장돼요.' : ''}`, [
@@ -142,6 +151,9 @@ export default function Workout() {
           value={exercise}
           onChange={switchExercise}
         />
+        <Pressable accessibilityRole="button" accessibilityLabel="자세 안내" onPress={() => setGuideOpen(true)} style={styles.iconBtn}>
+          <Ionicons name="help" size={20} color={colors.ink} />
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={sound ? '소리 끄기' : '소리 켜기'}
@@ -158,7 +170,7 @@ export default function Workout() {
 
       {/* The camera takes whatever height is left, so everything fits on one screen. */}
       <View style={{ flex: 1, marginTop: 12 }}>
-        <PoseCamera exercise={exercise} onRep={addRep} onStatus={setCamera} autoStart fill />
+        <PoseCamera exercise={exercise} onRep={addRep} onStatus={setCamera} autoStart fill voice={sound && !guideOpen} />
       </View>
 
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 12 }}>
@@ -171,6 +183,7 @@ export default function Workout() {
           <T style={{ fontSize: 18, fontWeight: '800', color: colors.red }}>+{formatDuration(gainPreview)}</T>
         </View>
       </Row>
+      <SetupGuide exercise={exercise} visible={guideOpen} onClose={closeGuide} />
     </Screen>
   );
 }

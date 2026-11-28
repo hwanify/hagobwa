@@ -1,12 +1,15 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
 import { PermissionsAndroid, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
 import { T } from '@/components/ui';
+import { GuideVoice, guideFor, type Guide } from '@/core/guide';
 import { HINT_TEXT, RepCounter, type Landmark } from '@/core/repCounter';
-import { tapFeedback } from '@/platform/feedback';
+import { say, tapFeedback } from '@/platform/feedback';
 import { colors, font } from '@/theme';
 
+import { StartPose } from './Figures';
 import { POSE_HTML } from './pose-html';
 import type { CameraStatus, PoseCameraProps } from './types';
 
@@ -35,7 +38,7 @@ type Msg =
  * it posts joint positions back here and the shared, unit-tested RepCounter counts reps.
  * Video stays on the device. The model (~6 MB) downloads once and is then cached.
  */
-export default function PoseCamera({ exercise, onRep, autoStart = false, onStatus, fill = false }: PoseCameraProps & { fill?: boolean }) {
+export default function PoseCamera({ exercise, onRep, autoStart = false, onStatus, fill = false, voice = false }: PoseCameraProps & { fill?: boolean }) {
   const webRef = useRef<WebView>(null);
   const counterRef = useRef(new RepCounter(exercise));
   const onRepRef = useRef(onRep);
@@ -48,12 +51,19 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
   const [status, setStatus] = useState<Status>('idle');
   const [hint, setHint] = useState('');
   const [angle, setAngle] = useState<number | null>(null);
+  // Setup directions on the camera (and out loud) until counting runs.
+  const [guide, setGuide] = useState<Guide | null>(null);
+  const [counting, setCounting] = useState(false);
+  const guideVoiceRef = useRef(new GuideVoice());
+  const voiceRef = useRef(voice);
+  voiceRef.current = voice;
 
   useEffect(() => {
     onRepRef.current = onRep;
   }, [onRep]);
   useEffect(() => {
     counterRef.current.setExercise(exercise);
+    guideVoiceRef.current.reset();
     inject(`window.hagoSetExercise && window.hagoSetExercise('${exercise}')`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise]);
@@ -73,6 +83,9 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
       }
     }
     counterRef.current.reset();
+    guideVoiceRef.current.reset();
+    setCounting(false);
+    setGuide(null);
     setReadyRef.current = false;
     inject('window.hagoSetReady && window.hagoSetReady(false)');
     setStatus('loading');
@@ -95,6 +108,8 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
     setStatus('idle');
     setHint('');
     setAngle(null);
+    setGuide(null);
+    setCounting(false);
   };
 
   const onMessage = useCallback((e: WebViewMessageEvent) => {
@@ -134,8 +149,16 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
         if (u.ready !== setReadyRef.current) {
           // Counting starts (or pauses): the lines turn red (or white), and a tap says "go".
           setReadyRef.current = u.ready;
+          setCounting(u.ready);
           webRef.current?.injectJavaScript(`window.hagoSetReady && window.hagoSetReady(${u.ready});true;`);
           if (u.ready) tapFeedback();
+        }
+        // Directions out loud while getting into position (the screen is often out of sight);
+        // once counting, only "시작!" so nothing talks over the count.
+        const g = guideFor(exerciseRef.current, u.hint, u.ready);
+        if (!u.ready || g.ok) {
+          const line = guideVoiceRef.current.update(g, msg.ts);
+          if (line && voiceRef.current) say(line);
         }
         if (u.repCompleted) {
           onRepRef.current();
@@ -144,7 +167,8 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
         if (msg.ts - lastUiRef.current > 150) {
           lastUiRef.current = msg.ts;
           setAngle(u.angle === null ? null : Math.round(u.angle));
-          setHint(HINT_TEXT[u.hint] || (u.phase === 'down' ? '좋아요, 올라오세요' : '천천히 내려가세요'));
+          setGuide(g);
+          setHint(u.ready ? HINT_TEXT[u.hint] || (u.phase === 'down' ? '좋아요, 올라오세요' : '천천히 내려가세요') : '자세를 잡으면 세기 시작해요');
         }
         return;
       }
@@ -167,6 +191,18 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
         style={styles.web}
         containerStyle={styles.web}
       />
+      {status === 'running' && !counting && (
+        <View pointerEvents="none" style={styles.silhouette}>
+          <StartPose exercise={exercise} color="rgba(255,255,255,0.9)" size={200} opacity={0.28} />
+        </View>
+      )}
+      {status === 'running' && guide && !guide.ok && (
+        <View pointerEvents="none" style={styles.banner}>
+          {guide.arrow && <Ionicons name={guide.arrow === 'back' ? 'resize' : 'enter-outline'} size={22} color={colors.paper} />}
+          <T style={styles.bannerText}>{guide.title}</T>
+        </View>
+      )}
+      {status === 'running' && counting && <View pointerEvents="none" style={styles.readyBorder} />}
       {status !== 'running' ? (
         <View style={styles.overlay}>
           <Pressable accessibilityRole="button" onPress={start} disabled={status === 'loading'} style={styles.startBtn}>
@@ -196,6 +232,21 @@ const styles = StyleSheet.create({
   /** Take the height the parent gives instead of a fixed aspect ratio. */
   fill: { flex: 1, aspectRatio: undefined, minHeight: 200 },
   web: { flex: 1, backgroundColor: colors.ink },
+  silhouette: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  banner: {
+    position: 'absolute',
+    top: 12,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: 'rgba(22,24,27,0.8)',
+  },
+  bannerText: { color: colors.paper, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  readyBorder: { ...StyleSheet.absoluteFill, borderRadius: 18, borderWidth: 3, borderColor: 'rgba(255,90,95,0.85)' },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 20, backgroundColor: 'rgba(22,24,27,0.55)' },
   startBtn: { backgroundColor: colors.paper, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
   startText: { fontWeight: '700', fontSize: 14 },

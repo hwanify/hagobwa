@@ -28,6 +28,8 @@ export interface Settings {
   lockedApps: AppId[];
   difficulty: Difficulty;
   sound: boolean;
+  /** Exercises whose camera setup guide was shown. */
+  guideSeen: ExerciseId[];
 }
 
 interface Actions {
@@ -78,6 +80,7 @@ const defaults: Settings & { bank: BankState } & BlockerSync & Install = {
   lockedApps: ['youtube', 'instagram'],
   difficulty: 'normal',
   sound: true,
+  guideSeen: [],
   bank: emptyBank(),
 };
 
@@ -183,8 +186,9 @@ export const useAppStore = create<AppState>()(
       name: 'hagobwa-v1',
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ onboarded, goalHours, lockedApps, difficulty, sound, bank, blockerSince, blockerCharged, blockerUntil, firstOpenedAt }) => ({
+      partialize: ({ onboarded, goalHours, lockedApps, difficulty, sound, guideSeen, bank, blockerSince, blockerCharged, blockerUntil, firstOpenedAt }) => ({
         firstOpenedAt,
+        guideSeen,
         blockerSince,
         blockerCharged,
         blockerUntil,

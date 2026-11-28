@@ -10,4 +10,6 @@ export interface PoseCameraProps {
   autoStart?: boolean;
   /** Reports camera state, e.g. to offer tap counting only when the camera can't be used. */
   onStatus?: (status: CameraStatus) => void;
+  /** Say setup directions out loud ("한두 걸음 뒤로", "시작!"). */
+  voice?: boolean;
 }
