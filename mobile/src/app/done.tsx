@@ -109,11 +109,20 @@ export default function Done() {
           <T style={styles.repsUnit}> 회</T>
         </T>
         <T style={styles.gain}>+{formatDuration(record.earnedSec)} 충전</T>
-        <T style={styles.sub}>
-          {fresh ? '오늘' : '그날'} {dayReps}회 · 🔥 {streak}일 연속
-        </T>
         {capped && <T style={styles.note}>최대 충전량이 꽉 차서 {formatDuration(added)}만 쌓였어요.</T>}
       </View>
+
+      <Row style={styles.stats}>
+        <View style={{ flex: 1 }}>
+          <T style={styles.statLabel}>{fresh ? '오늘 운동' : '그날 운동'}</T>
+          <T style={styles.statValue}>{dayReps}회</T>
+        </View>
+        <View style={styles.divider} />
+        <View style={{ flex: 1, paddingLeft: 20 }}>
+          <T style={styles.statLabel}>연속</T>
+          <T style={styles.statValue}>🔥 {streak}일</T>
+        </View>
+      </Row>
 
       <Pressable accessibilityRole="button" onPress={share} hitSlop={8} style={styles.share}>
         <Ionicons name="share-outline" size={16} color="rgba(247,247,243,0.85)" />
@@ -133,7 +142,10 @@ const styles = StyleSheet.create({
   repsUnit: { color: 'rgba(247,247,243,0.55)', fontSize: 32, fontWeight: '700', letterSpacing: 0 },
   gain: { color: '#FF6B6F', fontSize: 22, fontWeight: '800', marginTop: -4 },
   note: { color: 'rgba(247,247,243,0.6)', fontSize: 12, marginTop: 8 },
-  sub: { color: 'rgba(247,247,243,0.5)', fontSize: 14, fontWeight: '600', marginTop: 10 },
+  stats: { paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(247,247,243,0.18)' },
+  divider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: 'rgba(247,247,243,0.18)' },
+  statLabel: { color: 'rgba(247,247,243,0.5)', fontSize: 13, fontWeight: '600' },
+  statValue: { color: colors.paper, fontSize: 22, fontWeight: '800', marginTop: 4 },
   share: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 20, paddingVertical: 10 },
   shareText: { fontWeight: '700', fontSize: 15, color: 'rgba(247,247,243,0.85)' },
 });
