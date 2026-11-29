@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import {
@@ -21,6 +22,7 @@ import { addDays, startOfWeek } from "@/core/dates";
 import { formatDuration, minutesOf } from "@/core/format";
 import { EXERCISE_LABEL } from "@/core/rates";
 import { capFor, streakDays, todayReps, usageBetween } from "@/core/timebank";
+import { takeCharge } from "@/features/charge/chargeAnim";
 import { EmergencyUnlock } from "@/features/lock/EmergencyUnlock";
 import { useLockPicker } from "@/features/lock/LockPicker";
 import { blocker } from "@/platform/blocker";
@@ -35,6 +37,33 @@ export default function Home() {
   const openApp = useAppStore((s) => s.openApp);
 
   const balance = bank.balanceSec;
+  // Right after a charge: the ring and minutes count up from the old balance.
+  const [fill, setFill] = useState<{ fromSec: number; addedSec: number; t: number } | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      const c = takeCharge();
+      if (!c) return;
+      const start = Date.now();
+      setFill({ ...c, t: 0 });
+      if (timer.current) clearInterval(timer.current);
+      timer.current = setInterval(() => {
+        const t = Math.min(1, (Date.now() - start - 250) / 1200);
+        setFill((f) => (f ? { ...f, t: Math.max(0, t) } : f));
+        if (t >= 1 && timer.current) clearInterval(timer.current);
+      }, 16);
+    }, []),
+  );
+  useEffect(() => () => {
+    if (timer.current) clearInterval(timer.current);
+  }, []);
+  useEffect(() => {
+    if (!fill || fill.t < 1) return;
+    const id = setTimeout(() => setFill(null), 2500);
+    return () => clearTimeout(id);
+  }, [fill]);
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  const shown = fill && fill.t < 1 ? fill.fromSec + (balance - fill.fromSec) * ease(fill.t) : balance;
   const streak = streakDays(bank, now);
   const reps = todayReps(bank, now);
   const week = startOfWeek(now);
@@ -64,15 +93,21 @@ export default function Home() {
       </Row>
 
       <View style={{ alignItems: "center", marginTop: 20 }}>
-        <Ring ratio={balance / capFor(goalHours)}>
+        <Ring ratio={shown / capFor(goalHours)}>
           <Muted style={{ fontSize: 12, fontWeight: "600" }}>남은 시간</Muted>
           <Mono style={{ fontSize: 44, letterSpacing: -1 }}>
-            {minutesOf(balance)}
+            {minutesOf(shown)}
             <T style={{ fontSize: 18, fontWeight: "700" }}>분</T>
           </Mono>
-          <Muted style={{ fontSize: 11 }}>
-            최대 {goalHours}시간까지 모여요
-          </Muted>
+          {fill ? (
+            <T style={{ fontSize: 12, fontWeight: "800", color: colors.red }}>
+              +{formatDuration(fill.addedSec)} 충전
+            </T>
+          ) : (
+            <Muted style={{ fontSize: 11 }}>
+              최대 {goalHours}시간까지 모여요
+            </Muted>
+          )}
         </Ring>
       </View>
 
