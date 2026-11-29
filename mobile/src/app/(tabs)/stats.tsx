@@ -252,7 +252,7 @@ export default function Stats() {
     );
   } else {
     body = (
-      <Section title="운동 기록" right="눌러서 충전 카드 보기" first>
+      <Section title="운동 기록" right="눌러서 기록 보기" first>
         <RecordList logs={dayLogs(bank, 0, tomorrow)} today={today} />
       </Section>
     );

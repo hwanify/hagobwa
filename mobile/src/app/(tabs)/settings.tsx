@@ -58,7 +58,7 @@ export default function Settings() {
       </Pressable>
 
       <H2 style={styles.section}>최대 충전량</H2>
-      <Muted>잔고는 이 시간까지만 쌓여요. 다 쓰면 다시 운동해서 채우면 돼요.</Muted>
+      <Muted>남은 시간은 이 시간까지만 쌓여요. 다 쓰면 다시 운동해서 채우면 돼요.</Muted>
       <Row style={styles.chips}>
         {[1, 2, 3, 4].map((h) => (
           <Chip key={h} tone="ink" label={`${h}시간`} active={s.goalHours === h} onPress={() => s.updateSettings({ goalHours: h })} />
@@ -89,7 +89,7 @@ export default function Settings() {
         {dev && (
           <Button
             variant="ghost"
-            label={s.bank.balanceSec > 0 ? '테스트: 잔고 0으로 만들기' : '테스트: 잔고가 0이에요'}
+            label={s.bank.balanceSec > 0 ? '테스트: 남은 시간 0으로 만들기' : '테스트: 남은 시간이 0이에요'}
             disabled={s.bank.balanceSec <= 0}
             onPress={s.clearBalance}
           />
@@ -103,7 +103,7 @@ export default function Settings() {
         )}
         {confirmReset ? (
           <>
-            <T style={{ color: colors.red, fontWeight: '700' }}>잔고, 운동 기록, 설정, 잠근 앱이 모두 지워지고 잠금이 풀려요.</T>
+            <T style={{ color: colors.red, fontWeight: '700' }}>남은 시간, 운동 기록, 설정, 잠근 앱이 모두 지워지고 잠금이 풀려요.</T>
             <Row style={{ gap: 8 }}>
               <Button variant="quiet" style={{ flex: 1 }} label="취소" onPress={() => setConfirmReset(false)} />
               <Button

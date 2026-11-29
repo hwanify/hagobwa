@@ -1,13 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
 import { Button, Card, Mono, Muted, Row, Screen, T } from '@/components/ui';
 import { appById } from '@/core/apps';
-import { formatDuration } from '@/core/format';
+import { formatDuration, minutesOf } from '@/core/format';
 import { EXERCISE_LABEL } from '@/core/rates';
-import { streakDays, todayReps } from '@/core/timebank';
+import { capFor, streakDays, todayReps } from '@/core/timebank';
 import { closeScreen, goHome } from '@/navigation';
 import { successFeedback } from '@/platform/feedback';
 import { useAppStore } from '@/store/app-store';
@@ -20,7 +21,7 @@ function formatWhen(ms: number): string {
 }
 
 /**
- * Charge receipt.
+ * Charge result: the reps first, then the time they bought on the balance ring.
  *  - Right after a workout: /done?id=<record>&fresh=1[&back=<app>][&added=<sec>]
  *  - From the history list: /done?id=<record>
  */
@@ -29,6 +30,7 @@ export default function Done() {
   const fresh = p.fresh === '1';
   const bank = useAppStore((s) => s.bank);
   const openApp = useAppStore((s) => s.openApp);
+  const goalHours = useAppStore((s) => s.goalHours);
   const record = bank.workouts.find((w) => w.id === p.id);
   const backApp = fresh && p.back ? appById(p.back) : undefined;
   const [shareNote, setShareNote] = useState('');
@@ -52,7 +54,7 @@ export default function Done() {
   const dayReps = todayReps(bank, record.at);
 
   const share = async () => {
-    const message = `${EXERCISE_LABEL[record.exercise]} ${record.reps}회 하고 ${formatDuration(record.earnedSec)} 벌었어요. ${streak}일 연속 중! #하고봐`;
+    const message = `${EXERCISE_LABEL[record.exercise]} ${record.reps}회 · ${formatDuration(record.earnedSec)} 충전 · 🔥 ${streak}일 연속 #하고봐`;
     try {
       await Share.share({ message });
     } catch {
@@ -78,7 +80,7 @@ export default function Done() {
   return (
     <Screen footer={footer}>
       <Row style={{ justifyContent: 'space-between', marginTop: 16 }}>
-        <Muted style={{ fontWeight: '600' }}>{fresh ? (p.first === '1' ? '첫 충전 완료' : '충전 완료') : '충전 기록'}</Muted>
+        <Muted style={{ fontWeight: '600' }}>{fresh ? (p.first === '1' ? '첫 충전 완료' : '충전 완료') : `충전 기록 · ${formatWhen(record.at)}`}</Muted>
         {!fresh && (
           <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={closeScreen} hitSlop={10}>
             <Ionicons name="close" size={22} color={colors.mute} />
@@ -86,58 +88,92 @@ export default function Done() {
         )}
       </Row>
 
-      <View style={styles.ticket}>
-        <View style={[styles.notch, { left: -12 }]} />
-        <View style={[styles.notch, { right: -12 }]} />
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T style={styles.ticketSmall}>하고봐 시간카드</T>
-          <T style={styles.ticketSmall}>{formatWhen(record.at)}</T>
-        </Row>
-        <Mono style={styles.gain}>+{formatDuration(record.earnedSec)}</Mono>
-        <T style={styles.ticketSmall}>
-          {EXERCISE_LABEL[record.exercise]} {record.reps}회
-        </T>
-        {capped && <T style={[styles.ticketSmall, { marginTop: 6 }]}>최대 충전량이 꽉 차서 {formatDuration(added)}만 쌓였어요.</T>}
-        <Row style={styles.ticketFoot}>
-          <T style={{ color: colors.white }}>{fresh ? '지금 잔고' : '현재 잔고'}</T>
-          <Mono style={{ color: colors.white }}>{formatDuration(bank.balanceSec)}</Mono>
-        </Row>
+      {/* What you did is the headline; the time it bought sits under it. */}
+      <View style={{ alignItems: 'center', marginTop: 20 }}>
+        <Muted style={{ fontSize: 16, fontWeight: '700' }}>{EXERCISE_LABEL[record.exercise]}</Muted>
+        <Mono style={styles.reps}>
+          {record.reps}
+          <T style={styles.repsUnit}>회</T>
+        </Mono>
+        <View style={styles.pill}>
+          <T style={styles.pillText}>+{formatDuration(record.earnedSec)} 충전</T>
+        </View>
+        {capped && <Muted style={{ fontSize: 12, marginTop: 8 }}>최대 충전량이 꽉 차서 {formatDuration(added)}만 쌓였어요.</Muted>}
       </View>
 
-      <Card tone="ink" style={{ marginTop: 20 }}>
-        <T style={{ color: 'rgba(247,247,243,0.6)', fontSize: 11, fontWeight: '600' }}>인증 카드 미리보기</T>
-        <T style={{ color: colors.paper, fontSize: 17, fontWeight: '800', marginTop: 8, lineHeight: 24 }}>
-          그날 운동 {dayReps}회 하고{'\n'}
-          {formatDuration(record.earnedSec)} 벌었어요
-        </T>
-        <Row style={{ gap: 4, marginTop: 4 }}>
-          <Ionicons name="flame" size={13} color={colors.red} />
-          <T style={{ color: 'rgba(247,247,243,0.7)', fontSize: 12 }}>{streak}일 연속 · 하고봐</T>
-        </Row>
-        <Button
-          variant="paper"
-          style={{ marginTop: 12, paddingVertical: 11 }}
-          label="친구에게 자랑하기"
-          icon={<Ionicons name="share-social-outline" size={16} color={colors.ink} />}
-          onPress={share}
-        />
-        {shareNote ? <Muted style={{ color: 'rgba(247,247,243,0.7)', marginTop: 8, fontSize: 12 }}>{shareNote}</Muted> : null}
-      </Card>
+      <View style={{ alignItems: 'center', marginTop: 24 }}>
+        <ChargeRing before={fresh ? Math.max(0, bank.balanceSec - added) : 0} after={bank.balanceSec} cap={capFor(goalHours)}>
+          <Muted style={{ fontSize: 12, fontWeight: '600' }}>남은 시간</Muted>
+          <Mono style={{ fontSize: 44, letterSpacing: -1 }}>
+            {minutesOf(bank.balanceSec)}
+            <T style={{ fontSize: 18, fontWeight: '700' }}>분</T>
+          </Mono>
+          <Muted style={{ fontSize: 11 }}>최대 {goalHours}시간</Muted>
+        </ChargeRing>
+      </View>
+
+      <Row style={{ gap: 8, marginTop: 24 }}>
+        <Card style={{ flex: 1 }}>
+          <Muted style={{ fontSize: 12 }}>{fresh ? '오늘 운동' : '그날 운동'}</Muted>
+          <T style={styles.stat}>{dayReps}회</T>
+        </Card>
+        <Card style={{ flex: 1 }}>
+          <Muted style={{ fontSize: 12 }}>연속</Muted>
+          <T style={styles.stat}>🔥 {streak}일</T>
+        </Card>
+      </Row>
+
+      <Pressable accessibilityRole="button" onPress={share} hitSlop={8} style={styles.share}>
+        <Ionicons name="share-outline" size={16} color={colors.ink} />
+        <T style={{ fontWeight: '700', fontSize: 15 }}>친구에게 자랑하기</T>
+      </Pressable>
+      {shareNote ? <Muted style={{ marginTop: 6, fontSize: 12, textAlign: 'center' }}>{shareNote}</Muted> : null}
     </Screen>
   );
 }
 
+/** The balance ring: what was already there in light red, this charge filling in after it in red. */
+function ChargeRing({ before, after, cap, children }: { before: number; after: number; cap: number; children: ReactNode }) {
+  const size = 190;
+  const stroke = 14;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const ratio = (v: number) => Math.max(0, Math.min(1, v / Math.max(1, cap)));
+  const [shown, setShown] = useState(ratio(before));
+  useEffect(() => {
+    // Fill up from the old balance to the new one.
+    const from = ratio(before);
+    const to = ratio(after);
+    if (to <= from) return setShown(to);
+    const start = Date.now();
+    const id = setInterval(() => {
+      const t = Math.min(1, (Date.now() - start) / 900);
+      setShown(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+      if (t >= 1) clearInterval(id);
+    }, 16);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [before, after, cap]);
+  const arc = (v: number, color: string) => (
+    <Circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={stroke} strokeLinecap="round" fill="none" strokeDasharray={`${c} ${c}`} strokeDashoffset={c * (1 - v)} />
+  );
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.dim} strokeWidth={stroke} fill="none" />
+        {shown > 0 && arc(shown, colors.red)}
+        {ratio(before) > 0 && arc(Math.min(shown, ratio(before)), '#F2A7A9')}
+      </Svg>
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  ticket: { marginTop: 12, backgroundColor: colors.red, borderRadius: radius.lg, padding: 20, overflow: 'hidden' },
-  notch: { position: 'absolute', top: '50%', width: 24, height: 24, marginTop: -12, borderRadius: 12, backgroundColor: colors.paper },
-  ticketSmall: { color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: '600' },
-  gain: { color: colors.white, fontSize: 52, letterSpacing: -2, marginTop: 14 },
-  ticketFoot: {
-    justifyContent: 'space-between',
-    marginTop: 18,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderStyle: 'dashed',
-    borderTopColor: 'rgba(255,255,255,0.45)',
-  },
+  reps: { fontSize: 96, letterSpacing: -4, lineHeight: 104, color: colors.ink },
+  repsUnit: { fontSize: 32, fontWeight: '700', color: colors.mute, letterSpacing: 0 },
+  pill: { marginTop: 10, backgroundColor: 'rgba(224,69,74,0.12)', borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 7 },
+  pillText: { color: colors.red, fontWeight: '800', fontSize: 16 },
+  stat: { fontSize: 18, fontWeight: '800', marginTop: 2 },
+  share: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 18, paddingVertical: 8 },
 });

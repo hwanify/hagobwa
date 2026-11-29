@@ -80,7 +80,7 @@ export default function Blocked() {
         <T style={styles.title}>
           푸시업 {reps}개면{'\n'}10분 볼 수 있어요
         </T>
-        <T style={styles.meta}>잔고 0분 · 오늘 {todayReps(bank, now)}회 했어요</T>
+        <T style={styles.meta}>남은 시간 0분 · 오늘 {todayReps(bank, now)}회 했어요</T>
       </View>
     </Screen>
   );
