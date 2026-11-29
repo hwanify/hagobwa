@@ -88,44 +88,34 @@ export default function Done() {
   return (
     <Screen footer={footer} bg={colors.ink} scroll={false}>
       <StatusBar style="light" />
-      <Row style={{ justifyContent: 'space-between', marginTop: 8 }}>
+      {/* The workout card, full screen: what was done, and the time it bought. */}
+      <Row style={{ justifyContent: 'space-between', marginTop: 12 }}>
         <T style={styles.date}>{formatWhen(record.at)}</T>
-        {fresh ? (
-          <T style={styles.logo}>
-            하고봐<T style={[styles.logo, { color: colors.red }]}>.</T>
-          </T>
-        ) : (
+        {!fresh && (
           <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={closeScreen} hitSlop={10}>
             <Ionicons name="close" size={24} color="rgba(247,247,243,0.7)" />
           </Pressable>
         )}
       </Row>
+      <T style={styles.kind}>{EXERCISE_LABEL[record.exercise]}</T>
+      <T style={styles.reps}>
+        {record.reps}
+        <T style={styles.repsUnit}>회</T>
+      </T>
+      <T style={styles.gain}>+{formatDuration(record.earnedSec)} 충전</T>
+      {capped && <T style={styles.note}>최대 충전량이 꽉 차서 {formatDuration(added)}만 쌓였어요.</T>}
 
-      {/* The whole screen is the workout card: what was done, and the time it bought. */}
-      <View style={{ flex: 1, justifyContent: 'center' }}>
-        <T style={styles.kind}>{EXERCISE_LABEL[record.exercise]}</T>
-        <T style={styles.reps} numberOfLines={1} adjustsFontSizeToFit>
-          {record.reps}
-          <T style={styles.repsUnit}>회</T>
+      <Row style={styles.foot}>
+        <T style={styles.meta}>
+          {fresh ? '오늘' : '그날'} {dayReps}회{'\n'}🔥 {streak}일 연속
         </T>
-        <T style={styles.gain}>+{formatDuration(record.earnedSec)} 충전</T>
-        {capped && <T style={styles.note}>최대 충전량이 꽉 차서 {formatDuration(added)}만 쌓였어요.</T>}
-      </View>
-
-      <Row style={styles.stats}>
-        <View style={{ flex: 1 }}>
-          <T style={styles.statLabel}>{fresh ? '오늘 운동' : '그날 운동'}</T>
-          <T style={styles.statValue}>{dayReps}회</T>
-        </View>
-        <View style={styles.divider} />
-        <View style={{ flex: 1, paddingLeft: 20 }}>
-          <T style={styles.statLabel}>연속</T>
-          <T style={styles.statValue}>🔥 {streak}일</T>
-        </View>
+        <T style={styles.logo}>
+          하고봐<T style={[styles.logo, { color: colors.red }]}>.</T>
+        </T>
       </Row>
 
       <Pressable accessibilityRole="button" onPress={share} hitSlop={8} style={styles.share}>
-        <Ionicons name="share-outline" size={17} color={colors.paper} />
+        <Ionicons name="share-outline" size={16} color={colors.paper} />
         <T style={{ fontWeight: '700', fontSize: 15, color: colors.paper }}>친구에게 자랑하기</T>
       </Pressable>
       {shareNote ? <T style={[styles.note, { textAlign: 'center' }]}>{shareNote}</T> : null}
@@ -134,16 +124,14 @@ export default function Done() {
 }
 
 const styles = StyleSheet.create({
-  date: { color: 'rgba(247,247,243,0.55)', fontSize: 14, fontWeight: '700' },
-  logo: { color: colors.paper, fontSize: 20, fontWeight: '900' },
-  kind: { color: 'rgba(247,247,243,0.8)', fontSize: 20, fontWeight: '700' },
-  reps: { color: colors.paper, fontSize: 150, fontWeight: '800', letterSpacing: -7, lineHeight: 150 },
-  repsUnit: { color: 'rgba(247,247,243,0.55)', fontSize: 44, fontWeight: '700', letterSpacing: 0 },
-  gain: { color: '#FF6B6F', fontSize: 26, fontWeight: '800', marginTop: -6 },
-  note: { color: 'rgba(247,247,243,0.6)', fontSize: 12, marginTop: 8 },
-  stats: { paddingTop: 18, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(247,247,243,0.2)' },
-  divider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: 'rgba(247,247,243,0.2)' },
-  statLabel: { color: 'rgba(247,247,243,0.55)', fontSize: 13, fontWeight: '600' },
-  statValue: { color: colors.paper, fontSize: 24, fontWeight: '800', marginTop: 4 },
-  share: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 22, paddingVertical: 10 },
+  date: { color: 'rgba(247,247,243,0.6)', fontSize: 14, fontWeight: '700' },
+  kind: { color: 'rgba(247,247,243,0.85)', fontSize: 18, fontWeight: '700', marginTop: 40 },
+  reps: { color: colors.paper, fontSize: 104, fontWeight: '800', letterSpacing: -5, lineHeight: 112 },
+  repsUnit: { color: 'rgba(247,247,243,0.6)', fontSize: 36, fontWeight: '700', letterSpacing: 0 },
+  gain: { color: '#FF6B6F', fontSize: 22, fontWeight: '800', marginTop: 8 },
+  note: { color: 'rgba(247,247,243,0.6)', fontSize: 12, marginTop: 6 },
+  foot: { marginTop: 'auto', justifyContent: 'space-between', alignItems: 'flex-end' },
+  meta: { color: 'rgba(247,247,243,0.75)', fontSize: 15, lineHeight: 22 },
+  logo: { color: colors.paper, fontSize: 22, fontWeight: '900' },
+  share: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 24, paddingVertical: 10 },
 });
