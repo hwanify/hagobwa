@@ -21,6 +21,10 @@ on:
         type: choice
         options: [auto, build, update]
         default: auto
+      reset_profiles:
+        description: '서명 파일(App Store 프로파일)을 새로 만들기'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -127,6 +131,10 @@ jobs:
           HASH: ${{ steps.fp.outputs.hash }}
           BUILT_HERE: ${{ steps.built.outputs.cache-hit }}
         run: |
+          # "[build]" in the pushed commit message forces a TestFlight build too.
+          if [ "$MODE" = "auto" ] && git log -1 --pretty=%B | grep -qF '[build]'; then
+            MODE=build
+          fi
           if [ "$MODE" = "build" ] || [ "$MODE" = "update" ]; then
             echo "kind=$MODE" >> "$GITHUB_OUTPUT"
             echo "Forced: $MODE"
@@ -150,6 +158,13 @@ jobs:
             --message "$MSG" --non-interactive
           echo "### OTA 업데이트 배포 완료: $MSG" >> "$GITHUB_STEP_SUMMARY"
           echo "앱을 껐다 켜면 적용돼요." >> "$GITHUB_STEP_SUMMARY"
+
+      # Profiles copy the App ID's capabilities when made. "[new-profiles]" in the commit message
+      # (or the input) deletes the old App Store profiles so the next step makes fresh ones,
+      # e.g. after Family Controls (Distribution) was assigned.
+      - name: Delete old App Store profiles
+        if: steps.decide.outputs.kind == 'build' && (inputs.reset_profiles || contains(github.event.head_commit.message, '[new-profiles]'))
+        run: node ../.github/scripts/asc-reset-profiles.mjs
 
       - name: Signing for app + extensions (creates missing profiles, syncs capabilities)
         if: steps.decide.outputs.kind == 'build'
@@ -219,6 +234,26 @@ jobs:
         run: |
           npx eas-cli build --platform ios --profile production --local --non-interactive \
             --output "$RUNNER_TEMP/hagobwa.ipa"
+
+      # App Review rejects a build whose app or extensions lack the Family Controls entitlement.
+      - name: Check Screen Time entitlements in the IPA
+        run: |
+          D="$RUNNER_TEMP/ipa"; rm -rf "$D"; unzip -q "$RUNNER_TEMP/hagobwa.ipa" -d "$D"
+          APP=$(ls -d "$D"/Payload/*.app)
+          FAIL=0
+          for B in "$APP" "$APP"/PlugIns/*.appex; do
+            echo "== $(basename "$B")"
+            security cms -D -i "$B/embedded.mobileprovision" > "$RUNNER_TEMP/p.plist"
+            echo "profile: $(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/p.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CreationDate' "$RUNNER_TEMP/p.plist"))"
+            codesign -d --entitlements - --xml "$B" 2>/dev/null | plutil -p - || true
+            if ! /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.family-controls' "$RUNNER_TEMP/p.plist" >/dev/null 2>&1; then
+              echo "::error::$(basename "$B"): provisioning profile has no Family Controls entitlement"; FAIL=1
+            fi
+            if ! codesign -d --entitlements - --xml "$B" 2>/dev/null | grep -q 'com.apple.developer.family-controls'; then
+              echo "::error::$(basename "$B"): signed binary has no Family Controls entitlement"; FAIL=1
+            fi
+          done
+          exit $FAIL
 
       - name: Upload to TestFlight
         run: |
