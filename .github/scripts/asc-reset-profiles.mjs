@@ -28,9 +28,10 @@ async function api(method, path) {
 const ids = await api('GET', `/v1/bundleIds?filter[identifier]=${PREFIX}&limit=200`);
 let deleted = 0;
 for (const b of ids.data.filter((d) => d.attributes.identifier.startsWith(PREFIX))) {
-  const caps = await api('GET', `/v1/bundleIds/${b.id}/bundleIdCapabilities?limit=200`);
-  console.log(`${b.attributes.identifier}: ${caps.data.map((c) => c.attributes.capabilityType).join(', ') || '(none)'}`);
-  const profiles = await api('GET', `/v1/bundleIds/${b.id}/profiles?limit=200`);
+  // Capabilities are only printed for the log; a failure there must not stop the reset.
+  const caps = await api('GET', `/v1/bundleIds/${b.id}/bundleIdCapabilities`).catch((e) => ({ data: [], error: e.message }));
+  console.log(`${b.attributes.identifier}: ${caps.data.map((c) => c.attributes.capabilityType).join(', ') || caps.error || '(none)'}`);
+  const profiles = await api('GET', `/v1/bundleIds/${b.id}/profiles`);
   for (const p of profiles.data) {
     if (p.attributes.profileType !== 'IOS_APP_STORE') continue;
     console.log(`  delete profile "${p.attributes.name}" (${p.attributes.profileState}, made ${p.attributes.createdDate ?? '?'})`);
