@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppTile, Button, Divider, H1, Muted, Row, Screen, T } from '@/components/ui';
 import { LOCKABLE_APPS, type AppId } from '@/core/apps';
@@ -14,6 +14,10 @@ const GOALS = [
   { h: 2, note: '적당히' },
   { h: 3, note: '천천히 줄이기' },
 ];
+
+
+/** Shown when Screen Time access was declined: says what doesn't work and where to change it, no pleading. */
+const DENIED = '스크린타임 접근이 꺼져 있으면 앱을 잠글 수 없어요. 설정 앱에서 언제든 바꿀 수 있어요.';
 
 export default function Onboarding() {
   const complete = useAppStore((s) => s.completeOnboarding);
@@ -39,7 +43,7 @@ export default function Onboarding() {
 
   const pickApps = async () => {
     setNote('');
-    if (!(await picker.open())) setNote('스크린타임 권한이 없으면 앱을 잠글 수 없어요. 한 번만 허용해 주세요.');
+    if (!(await picker.open())) setNote(DENIED);
   };
 
   const finishNative = () => {
@@ -52,7 +56,7 @@ export default function Onboarding() {
     const ok = await blocker.requestAuthorization();
     setBusy(false);
     if (!ok) {
-      setNote('권한이 없으면 앱을 잠글 수 없어요. 한 번만 허용해 주세요.');
+      setNote(DENIED);
       return;
     }
     complete({ goalHours: goal, lockedApps: apps });
@@ -71,12 +75,12 @@ export default function Onboarding() {
           <Button variant="ghost" label="일단 넘어가기 (잠금 탭에서 다시 고를 수 있어요)" onPress={finishNative} />
         </View>
       ) : (
-        <Button label="허용하고 잠글 앱 고르기" onPress={pickApps} />
+        <Button label="계속" onPress={pickApps} />
       )
     ) : step === 1 ? (
       <Button label={`${apps.length}개 잠그기`} onPress={() => go(2)} disabled={apps.length === 0} />
     ) : (
-      <Button label={busy ? '확인 중...' : '허용하고 첫 충전하기'} onPress={finish} disabled={busy} />
+      <Button label={busy ? '확인 중...' : '계속'} onPress={finish} disabled={busy} />
     );
 
   return (
@@ -121,10 +125,10 @@ export default function Onboarding() {
         <View style={{ marginTop: 20 }}>
           <H1>무엇을 잠글까요?</H1>
           <Muted style={{ marginTop: 8 }}>
-            아이폰 스크린타임 권한을 허용한 뒤, 손이 먼저 가는 앱을 골라 주세요. 어떤 앱을 골랐는지는 애플만 알고 하고봐도 몰라요.
+            하고봐는 아이폰 스크린타임으로 앱을 잠가요. 다음 화면에서 스크린타임 접근을 허용할지 정한 뒤, 잠글 앱을 골라요. 어떤 앱을 골랐는지는 애플만 알고 하고봐도 몰라요.
           </Muted>
           <View style={styles.permCard}>
-            <T style={{ fontWeight: '700' }}>허용하면 이렇게 돼요</T>
+            <T style={{ fontWeight: '700' }}>스크린타임으로 하는 일</T>
             <Muted>· 고른 앱을 열면 잠금 화면이 떠요{'\n'}· 운동으로 충전한 시간만큼 열려요{'\n'}· 시간을 다 쓰면 다시 잠겨요</Muted>
           </View>
           {picker.count > 0 && (
@@ -135,6 +139,11 @@ export default function Onboarding() {
             </Pressable>
           )}
           {note ? <T style={styles.note}>{note}</T> : null}
+          {note === DENIED && (
+            <Pressable accessibilityRole="link" onPress={() => void Linking.openSettings()} style={{ marginTop: 8 }}>
+              <T style={{ fontWeight: '700', textDecorationLine: 'underline' }}>설정 열기</T>
+            </Pressable>
+          )}
           {picker.element}
         </View>
       )}
@@ -166,21 +175,31 @@ export default function Onboarding() {
             })}
           </View>
           {note ? <T style={styles.note}>{note}</T> : null}
+          {note === DENIED && (
+            <Pressable accessibilityRole="link" onPress={() => void Linking.openSettings()} style={{ marginTop: 8 }}>
+              <T style={{ fontWeight: '700', textDecorationLine: 'underline' }}>설정 열기</T>
+            </Pressable>
+          )}
         </View>
       )}
 
       {step === 2 && (
         <View style={{ marginTop: 20 }}>
-          <H1>마지막으로{'\n'}권한이 필요해요</H1>
+          <H1>스크린타임 접근</H1>
           <Muted style={{ marginTop: 8 }}>
-            앱을 잠그려면 스크린타임(안드로이드는 사용 기록) 접근이 필요해요. 어떤 앱을 얼마나 썼는지는 기기 밖으로 나가지 않아요.
+            하고봐는 스크린타임(안드로이드는 사용 기록)으로 앱을 잠가요. 다음 화면에서 접근을 허용할지 정해요. 어떤 앱을 얼마나 썼는지는 기기 밖으로 나가지 않아요.
           </Muted>
           <View style={styles.permCard}>
-            <T style={{ fontWeight: '700' }}>허용하면 이렇게 돼요</T>
+            <T style={{ fontWeight: '700' }}>스크린타임으로 하는 일</T>
             <Muted>· 고른 앱을 열면 하고봐 차단 화면이 떠요{'\n'}· 운동으로 충전한 시간만큼 열려요{'\n'}· 시간이 다 되면 다시 잠겨요</Muted>
           </View>
           <Muted style={{ marginTop: 16, fontSize: 13 }}>{blocker.description}</Muted>
           {note ? <T style={styles.note}>{note}</T> : null}
+          {note === DENIED && (
+            <Pressable accessibilityRole="link" onPress={() => void Linking.openSettings()} style={{ marginTop: 8 }}>
+              <T style={{ fontWeight: '700', textDecorationLine: 'underline' }}>설정 열기</T>
+            </Pressable>
+          )}
         </View>
       )}
     </Screen>
