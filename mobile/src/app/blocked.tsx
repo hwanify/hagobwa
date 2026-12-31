@@ -51,7 +51,7 @@ export default function Blocked() {
             style={{ paddingVertical: 14 }}
           >
             <T style={styles.emergency}>
-              {wait !== null ? `${wait}초 뒤에 열려요` : left > 0 ? '비상 5분 열기' : '오늘 비상 해제를 다 썼어요'}
+              {wait !== null ? `${wait}초 뒤에 열려요` : left > 0 ? '비상 5분 열기' : '오늘 비상 열기를 다 썼어요'}
             </T>
           </Tap>
         </>

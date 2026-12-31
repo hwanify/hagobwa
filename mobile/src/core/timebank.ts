@@ -122,7 +122,7 @@ export function emergencyLeft(state: BankState, now: number): number {
 
 export function applyEmergency(state: BankState, now: number): BankState {
   if (emergencyLeft(state, now) <= 0) {
-    throw new BankError('EMERGENCY_USED', '오늘 비상 해제를 다 썼어요.');
+    throw new BankError('EMERGENCY_USED', '오늘 비상 열기를 다 썼어요.');
   }
   const day = dayKey(now);
   const used = state.emergency.day === day ? state.emergency.used + 1 : 1;

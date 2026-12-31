@@ -119,7 +119,7 @@ function DemoApps() {
           </Tap>
         </View>
       ))}
-      <Muted style={{ fontSize: 12, marginTop: 12 }}>체험판이라 실제 앱은 잠기지 않아요.</Muted>
+      <Muted style={{ fontSize: 13, marginTop: 12 }}>체험판이라 실제 앱은 잠기지 않아요.</Muted>
     </View>
   );
 }

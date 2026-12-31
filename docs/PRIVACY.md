@@ -6,7 +6,7 @@
 
 ## 1. 카메라
 - 푸시업·스쿼트 횟수를 세기 위해 카메라를 사용합니다.
-- 영상은 **기기 안에서만** 분석하며, 저장하거나 외부로 전송하지 않습니다.
+- 영상은 기기 안에서만 분석하며, 저장하거나 외부로 전송하지 않습니다.
 - 분석 결과(관절 위치)도 횟수를 세는 즉시 버려집니다.
 
 ## 2. 스크린타임(앱 잠금)
@@ -20,8 +20,8 @@
 
 ## 4. 외부 서비스
 앱은 개인정보를 보내지 않지만, 동작을 위해 아래 서버에 접속합니다. 이때 각 서비스가 일반적인 접속 기록(IP 주소 등)을 남길 수 있습니다.
-- **Expo (EAS Update)**: 앱 업데이트 확인 및 다운로드
-- **Google / jsDelivr**: 운동 인식에 필요한 모델 파일 다운로드
+- 앱 업데이트를 확인하고 받을 때 Expo(EAS Update)에 접속합니다.
+- 운동 인식에 필요한 모델 파일을 받을 때 Google과 jsDelivr에 접속합니다.
 
 ## 5. 광고·분석
 앱에는 광고, 분석 도구, 추적 기능이 없습니다.
@@ -44,12 +44,17 @@ Effective November 20, 2026.
 
 Hagobwa does not collect personal data.
 
-- **Camera**: used only to count push-ups and squats. Video is analyzed on the device and is never stored or sent anywhere.
-- **Screen Time**: used to lock the apps you choose. Apple only gives the app opaque tokens; the app cannot read which apps they are or send usage anywhere. Usage minutes are used on the device to work out your remaining time.
-- **On-device data**: workouts, earned time and settings stay on your device. Delete them in Settings → Reset data, or by deleting the app.
-- **Third-party servers**: the app downloads updates from Expo (EAS Update) and the pose-detection model from Google / jsDelivr; these services may log standard connection data such as IP addresses.
-- **No ads, analytics or tracking.**
-- **Contact**: hwanify@gmail.com
+The camera is used only to count push-ups and squats. Video is analyzed on the device and is never stored or sent anywhere.
+
+Screen Time is used to lock the apps you choose. Apple only gives the app opaque tokens, so the app cannot read which apps they are or send usage anywhere. Usage minutes are used on the device to work out your remaining time.
+
+Workouts, earned time and settings stay on your device. You can delete them in the app (설정 → 초기화) or by deleting the app.
+
+The app downloads updates from Expo (EAS Update) and the pose-detection model from Google / jsDelivr. These services may log standard connection data such as IP addresses.
+
+There are no ads, analytics or tracking.
+
+Contact: hwanify@gmail.com
 
 ---
 구령 음성: 타입캐스트(Typecast) AI 음성으로 만들었습니다.
