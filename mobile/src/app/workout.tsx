@@ -147,7 +147,7 @@ export default function Workout() {
         </Row>
       </View>
 
-      <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+      <View style={[styles.panel, { paddingBottom: insets.bottom + 16 }]}>
         <Animated.View accessible accessibilityLabel={`${count}회`} style={{ transform: [{ scale }] }}>
           <T maxFontSizeMultiplier={1} style={styles.count}>{count}</T>
         </Animated.View>
@@ -175,7 +175,8 @@ const styles = StyleSheet.create({
   page: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', backgroundColor: colors.ink },
   controls: { position: 'absolute', left: 16, right: 16, justifyContent: 'space-between' },
   round: { width: CONTROL, height: CONTROL, borderRadius: CONTROL / 2, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
-  panel: { paddingHorizontal: 20, paddingTop: 8 },
+  // Same margins as the button at the bottom of every other screen (Screen's footer), so it doesn't shift on the way to the next one.
+  panel: { paddingHorizontal: 24, paddingTop: 8 },
   // Big enough to read from the floor.
   count: { color: colors.white, fontSize: 120, lineHeight: 132, fontWeight: '800', letterSpacing: -5, textAlign: 'center' },
 });

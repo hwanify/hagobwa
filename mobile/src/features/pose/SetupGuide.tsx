@@ -32,7 +32,7 @@ export default function SetupGuide({ exercise, visible, onClose }: { exercise: E
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <View style={styles.backdrop}>
         <Pressable accessibilityLabel="닫기" onPress={close} style={{ flex: 1 }} />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
           <View style={styles.art}>
             <Image source={s.art} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
           </View>
@@ -47,7 +47,7 @@ export default function SetupGuide({ exercise, visible, onClose }: { exercise: E
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
-  sheet: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', backgroundColor: colors.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20 },
+  sheet: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', backgroundColor: colors.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 24, paddingTop: 20 },
   art: { width: '100%', aspectRatio: 900 / 604 },
   title: { fontSize: 22, fontWeight: '800', letterSpacing: -0.5, marginTop: 8 },
   body: { fontSize: 16, lineHeight: 23, marginTop: 4, marginBottom: 24 },

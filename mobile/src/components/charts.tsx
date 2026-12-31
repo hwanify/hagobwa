@@ -16,7 +16,7 @@ function heatLevel(reps: number): number {
   return 4;
 }
 
-/** This week, one row per weekday (Mon..Sun). Today is the red one. */
+/** This week, one row per weekday (Mon..Sun). One red for every bar: in the month view next door the shade means how many reps. */
 export function WeekBars({ days, today }: { days: DayTotal[]; today: number }) {
   const max = Math.max(1, ...days.map((d) => d.pushup + d.squat));
   return (
@@ -34,7 +34,7 @@ export function WeekBars({ days, today }: { days: DayTotal[]; today: number }) {
             <T style={[styles.weekDay, isToday && { color: colors.ink, fontWeight: '800' }]}>{WEEKDAY_LABELS[i]}</T>
             <View style={{ flex: 1 }}>
               {total > 0 && (
-                <View style={[styles.weekBar, { width: `${(total / max) * 100}%`, backgroundColor: isToday ? colors.red : '#F2A3A6' }]} />
+                <View style={[styles.weekBar, { width: `${(total / max) * 100}%`, backgroundColor: colors.red }]} />
               )}
             </View>
             <Num style={styles.weekTotal}>{total || ''}</Num>
