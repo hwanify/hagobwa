@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Screen, T } from '@/components/ui';
 import { appById } from '@/core/apps';
+import { withJosa } from '@/core/josa';
 import { repsNeeded } from '@/core/rates';
 import { emergencyLeft, EMERGENCY_WAIT_SEC, todayReps } from '@/core/timebank';
 import { closeScreen } from '@/navigation';
@@ -76,7 +77,7 @@ export default function Blocked() {
         <View style={styles.lock}>
           <Ionicons name="lock-closed" size={40} color={colors.white} />
         </View>
-        <T style={styles.sub}>{target.name}은(는) 지금 잠겨 있어요</T>
+        <T style={styles.sub}>{withJosa(target.name, '은/는')} 지금 잠겨 있어요</T>
         <T style={styles.title}>
           푸시업 {reps}개면{'\n'}10분 볼 수 있어요
         </T>

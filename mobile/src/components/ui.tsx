@@ -64,9 +64,12 @@ export function H2(p: TProps) {
 export function Muted(p: TProps) {
   return <T {...p} style={[styles.muted, p.style]} />;
 }
-export function Mono(p: TProps) {
+/** Numbers that change (counts, minutes, times): fixed-width digits in the normal face. */
+export function Num(p: TProps) {
   return <T {...p} style={[styles.mono, p.style]} />;
 }
+/** Older name for {@link Num}. */
+export const Mono = Num;
 
 /* ---------- buttons ---------- */
 
@@ -249,7 +252,8 @@ const styles = StyleSheet.create({
   h1: { fontSize: 28, fontWeight: '800', letterSpacing: -0.8, lineHeight: 36 },
   h2: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
   muted: { color: colors.mute, fontSize: 14, lineHeight: 21 },
-  mono: { fontFamily: font.mono, fontWeight: '700' },
+  // Numbers: the system face with fixed-width digits, so counts don't jitter as they change.
+  mono: { fontWeight: '700', fontVariant: ['tabular-nums'] },
   button: {
     flexDirection: 'row',
     alignItems: 'center',

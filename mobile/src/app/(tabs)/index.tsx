@@ -3,24 +3,11 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import {
-  AppTile,
-  Button,
-  Card,
-  Divider,
-  Mono,
-  Muted,
-  Ring,
-  Row,
-  Screen,
-  T,
-} from "@/components/ui";
-import { openCharge } from "@/navigation";
+import { AppTile, Button, Divider, Muted, Num, Ring, Row, Screen, T } from "@/components/ui";
 import { BarbellIcon } from "@/components/tab-icons";
 import { appById, type AppId } from "@/core/apps";
 import { addDays, startOfWeek } from "@/core/dates";
 import { formatDuration, minutesOf } from "@/core/format";
-import { EXERCISE_LABEL } from "@/core/rates";
 import { capFor, streakDays, todayReps, usageBetween } from "@/core/timebank";
 import { takeCharge } from "@/features/charge/chargeAnim";
 import { EmergencyUnlock } from "@/features/lock/EmergencyUnlock";
@@ -68,104 +55,72 @@ export default function Home() {
   const reps = todayReps(bank, now);
   const week = startOfWeek(now);
   const weekUsed = usageBetween(bank, week, addDays(week, 7));
-  const last = bank.workouts.reduce<(typeof bank.workouts)[number] | undefined>(
-    (a, w) => (!a || w.at > a.at ? w : a),
-    undefined,
-  );
 
   const onApp = (id: AppId) => {
     if (openApp(id)) router.push({ pathname: "/session", params: { app: id } });
     else router.push({ pathname: "/blocked", params: { app: id } });
   };
 
+  const native = blocker.kind === "ios-screentime";
+
   return (
-    <Screen edges={["top"]}>
+    <Screen
+      edges={["top"]}
+      footer={
+        <Button
+          label="운동하고 충전하기"
+          icon={<BarbellIcon color={colors.white} size={20} />}
+          onPress={() => router.push("/workout")}
+        />
+      }
+    >
       <Row style={{ justifyContent: "space-between" }}>
         <T style={styles.logo}>
           하고봐<T style={[styles.logo, { color: colors.red }]}>.</T>
         </T>
         {streak > 0 && (
-          <Row style={styles.streak}>
-            <Ionicons name="flame" size={14} color={colors.red} />
-            <T style={{ fontSize: 13, fontWeight: "700" }}>{streak}일 연속</T>
+          <Row style={{ gap: 3 }}>
+            <Ionicons name="flame" size={15} color={colors.red} />
+            <Num style={{ fontSize: 14, fontWeight: "700" }}>{streak}일 연속</Num>
           </Row>
         )}
       </Row>
 
-      <View style={{ alignItems: "center", marginTop: 20 }}>
-        <Ring ratio={shown / capFor(goalHours)}>
-          <Muted style={{ fontSize: 12, fontWeight: "600" }}>남은 시간</Muted>
-          <Mono style={{ fontSize: 44, letterSpacing: -1 }}>
-            {minutesOf(shown)}
-            <T style={{ fontSize: 18, fontWeight: "700" }}>분</T>
-          </Mono>
-          {fill ? (
-            <T style={{ fontSize: 12, fontWeight: "800", color: colors.red }}>
-              +{formatDuration(fill.addedSec)} 충전
-            </T>
-          ) : (
-            <Muted style={{ fontSize: 11 }}>
-              최대 {goalHours}시간까지 모여요
-            </Muted>
-          )}
-        </Ring>
+      <View style={{ alignItems: "center", marginTop: 28 }}>
+        {native ? <NativeStatusLine open={balance >= 60} /> : <StatusLine open={balance > 0} />}
+        <View style={{ marginTop: 14 }}>
+          <Ring ratio={shown / capFor(goalHours)} size={224} stroke={12}>
+            <Num style={styles.minutes}>
+              {minutesOf(shown)}
+              <T style={styles.minutesUnit}>분</T>
+            </Num>
+            {fill ? (
+              <Num style={{ fontSize: 14, fontWeight: "800", color: colors.red, marginTop: 2 }}>
+                +{formatDuration(fill.addedSec)} 충전
+              </Num>
+            ) : (
+              <Muted style={{ fontSize: 13, marginTop: 2 }}>
+                {balance > 0 ? "남았어요" : "운동하면 채워져요"}
+              </Muted>
+            )}
+          </Ring>
+        </View>
+        <Muted style={styles.summary}>
+          {reps > 0 ? `오늘 ${reps}회 운동` : "오늘은 아직 운동 전이에요"}
+          {weekUsed > 0 ? ` · 이번 주 ${formatDuration(weekUsed)} 사용` : ""}
+        </Muted>
       </View>
 
-      <Row style={{ gap: 8, marginTop: 20 }}>
-        <Card style={{ flex: 1 }}>
-          <Muted style={{ fontSize: 12 }}>오늘 운동</Muted>
-          <T style={styles.stat}>{reps}회</T>
-        </Card>
-        <Card style={{ flex: 1 }}>
-          <Muted style={{ fontSize: 12 }}>이번 주 사용</Muted>
-          <T style={styles.stat}>{formatDuration(weekUsed)}</T>
-        </Card>
-      </Row>
-
-      <Button
-        style={{ marginTop: 12 }}
-        label="운동하고 충전하기"
-        icon={<BarbellIcon color={colors.white} size={20} />}
-        onPress={() => router.push("/workout")}
-      />
-
-      {last && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => openCharge(last.id)}
-          style={styles.lastCharge}
-        >
-          <Ionicons name="receipt-outline" size={18} color={colors.ink} />
-          <T style={{ flex: 1, fontWeight: "600" }}>
-            최근 충전 · {EXERCISE_LABEL[last.exercise]} {last.reps}회
-          </T>
-          <Mono style={{ color: colors.red }}>
-            +{formatDuration(last.earnedSec)}
-          </Mono>
-          <Ionicons name="chevron-forward" size={16} color={colors.mute} />
-        </Pressable>
-      )}
-
-      {blocker.kind === "ios-screentime" ? (
+      {native ? (
         <NativeLockStatus open={balance >= 60} />
       ) : (
-        <>
-          <Row
-            style={{
-              justifyContent: "space-between",
-              marginTop: 24,
-              marginBottom: 4,
-            }}
-          >
-            <T style={{ fontSize: 15, fontWeight: "700" }}>
-              잠긴 앱 {locked.length}
-            </T>
+        <View style={{ marginTop: 36 }}>
+          <Row style={{ justifyContent: "space-between", marginBottom: 2 }}>
+            <T style={styles.section}>잠긴 앱 {locked.length}</T>
             <Muted style={{ fontSize: 12 }}>눌러서 열어보기</Muted>
           </Row>
           {locked.length === 0 ? (
-            <Muted style={{ paddingVertical: 12 }}>
-              설정에서 잠글 앱을 골라 주세요.
-            </Muted>
+            <Muted style={{ paddingVertical: 12 }}>설정에서 잠글 앱을 골라 주세요.</Muted>
           ) : (
             locked.map((id, i) => {
               const app = appById(id);
@@ -173,18 +128,12 @@ export default function Home() {
               return (
                 <View key={id}>
                   {i > 0 && <Divider />}
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => onApp(id)}
-                    style={styles.appRow}
-                  >
-                    <AppTile appId={id} size={36} />
-                    <T style={{ flex: 1, fontSize: 15, fontWeight: "600" }}>
-                      {app?.name ?? id}
-                    </T>
+                  <Pressable accessibilityRole="button" onPress={() => onApp(id)} style={styles.appRow}>
+                    <AppTile appId={id} size={34} />
+                    <T style={{ flex: 1, fontSize: 15, fontWeight: "600" }}>{app?.name ?? id}</T>
                     <Ionicons
                       name={open ? "lock-open-outline" : "lock-closed"}
-                      size={20}
+                      size={18}
                       color={open ? colors.mute : colors.red}
                     />
                   </Pressable>
@@ -192,15 +141,28 @@ export default function Home() {
               );
             })
           )}
-          <Card style={{ marginTop: 20 }}>
-            <Muted style={{ fontSize: 12, lineHeight: 18 }}>
-              {blocker.description}
-            </Muted>
-          </Card>
-        </>
+          <Muted style={{ fontSize: 12, lineHeight: 18, marginTop: 16 }}>{blocker.description}</Muted>
+        </View>
       )}
     </Screen>
   );
+}
+
+/** One line above the ring: can the locked apps be opened right now? */
+function StatusLine({ open, none }: { open: boolean; none?: boolean }) {
+  const text = none ? "잠근 앱이 없어요" : open ? "열려 있어요" : "잠겨 있어요";
+  const tone = none ? colors.mute : open ? colors.ink : colors.red;
+  return (
+    <Row style={{ gap: 6 }}>
+      <View style={[styles.dot, { backgroundColor: tone }]} />
+      <T style={{ fontSize: 14, fontWeight: "700", color: tone }}>{text}</T>
+    </Row>
+  );
+}
+
+function NativeStatusLine({ open }: { open: boolean }) {
+  const picker = useLockPicker();
+  return <StatusLine open={open} none={picker.count === 0} />;
 }
 
 /** iOS: a compact lock summary; the 잠금 tab has the list, editing and emergency unlock. */
@@ -228,39 +190,20 @@ function NativeLockStatus({ open }: { open: boolean }) {
 
 const styles = StyleSheet.create({
   logo: { fontSize: 24, fontWeight: "900", letterSpacing: -1 },
-  streak: {
-    gap: 4,
-    backgroundColor: colors.ground,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  stat: { fontSize: 18, fontWeight: "800", marginTop: 2 },
-  appRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 10,
-  },
+  minutes: { fontSize: 64, fontWeight: "800", letterSpacing: -2.5, lineHeight: 68 },
+  minutesUnit: { fontSize: 22, fontWeight: "700", letterSpacing: -0.5 },
+  summary: { fontSize: 13, marginTop: 18, textAlign: "center" },
+  section: { fontSize: 15, fontWeight: "700" },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  appRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11 },
   lockRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    marginTop: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    borderRadius: 16,
-    backgroundColor: colors.ground,
-  },
-  lastCharge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: 1,
+    gap: 12,
+    marginTop: 36,
+    paddingVertical: 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,
   },
 });

@@ -44,9 +44,12 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           accessibilityRole="button"
           accessibilityLabel="운동하고 충전하기"
           onPress={() => router.push('/workout')}
-          style={({ pressed }) => [styles.center, pressed && { transform: [{ scale: 0.95 }] }]}
+          style={({ pressed }) => [styles.item, pressed && { opacity: 0.6 }]}
         >
-          <BarbellIcon color={colors.white} />
+          <View style={styles.workout}>
+            <BarbellIcon color={colors.white} size={18} />
+          </View>
+          <T style={[styles.label, { color: colors.ink }]}>운동</T>
         </Pressable>
         {tab(ITEMS[2])}
         {tab(ITEMS[3])}
@@ -73,19 +76,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 8 },
   item: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 4 },
   label: { fontSize: 11, fontWeight: '700' },
-  center: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.red,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginHorizontal: 6,
-    marginTop: -18,
-    shadowColor: colors.red,
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
+  // The workout entry sits in line with the tabs: a small filled mark, not a floating button.
+  workout: { width: 34, height: 24, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
 });
