@@ -5,18 +5,7 @@ import { WEEKDAY_LABELS } from '@/core/dates';
 import type { DayTotal } from '@/core/timebank';
 import { colors } from '@/theme';
 
-/** Reps in a day → how red its calendar square is. One hue, light → dark. */
-const HEAT = ['transparent', '#F9D5D6', '#F2A3A6', colors.red, '#A82A30'];
-
-function heatLevel(reps: number): number {
-  if (reps <= 0) return 0;
-  if (reps < 20) return 1;
-  if (reps < 35) return 2;
-  if (reps < 50) return 3;
-  return 4;
-}
-
-/** This week, one row per weekday (Mon..Sun). One red for every bar: in the month view next door the shade means how many reps. */
+/** This week, one row per weekday (Mon..Sun). */
 export function WeekBars({ days, today }: { days: DayTotal[]; today: number }) {
   const max = Math.max(1, ...days.map((d) => d.pushup + d.squat));
   return (
@@ -45,7 +34,7 @@ export function WeekBars({ days, today }: { days: DayTotal[]; today: number }) {
   );
 }
 
-/** The month as a calendar: the more reps, the redder the day. Tap a past day to pick it. */
+/** The month as a calendar: days with a workout in bold, the rest faint. Tap a past day to pick it. */
 export function MonthCalendar({
   days,
   today,
@@ -64,7 +53,7 @@ export function MonthCalendar({
   const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
 
   return (
-    <View style={{ gap: 4 }}>
+    <View>
       <View style={styles.calRow}>
         {WEEKDAY_LABELS.map((w) => (
           <Muted key={w} style={styles.calHead}>
@@ -77,30 +66,30 @@ export function MonthCalendar({
           {week.map((d, di) => {
             if (!d) return <View key={di} style={styles.calSlot} />;
             const total = d.pushup + d.squat;
-            const level = heatLevel(total);
             const future = d.day > today;
+            const picked = selected === d.day;
             const n = new Date(d.day).getDate();
             return (
               <Pressable
                 key={di}
                 accessibilityRole="button"
                 accessibilityLabel={`${n}일 ${total}회`}
-                accessibilityState={{ selected: selected === d.day, disabled: future }}
+                accessibilityState={{ selected: picked, disabled: future }}
                 disabled={future}
                 onPress={() => onSelect(d)}
                 style={styles.calSlot}
               >
-                <View style={[styles.calDay, { backgroundColor: HEAT[level] }, selected === d.day && styles.calSelected]}>
-                  <Num
+                <View style={[styles.calDay, picked && { backgroundColor: colors.ink }]}>
+                  <T
                     style={[
                       styles.calNum,
-                      { color: level >= 3 ? colors.white : future ? colors.faint : level > 0 ? colors.ink : colors.mute },
-                      d.day === today && { fontWeight: '800' },
-                      d.day === today && level === 0 && { color: colors.red },
+                      total > 0 ? { fontWeight: '700' } : { color: colors.faint },
+                      d.day === today && { color: colors.red, fontWeight: '700' },
+                      picked && { color: colors.white },
                     ]}
                   >
                     {n}
-                  </Num>
+                  </T>
                 </View>
               </Pressable>
             );
@@ -118,8 +107,7 @@ const styles = StyleSheet.create({
   weekTotal: { width: 34, textAlign: 'right', fontSize: 15 },
   calRow: { flexDirection: 'row' },
   calHead: { flex: 1, textAlign: 'center', fontSize: 13, marginBottom: 4 },
-  calSlot: { flex: 1, alignItems: 'center' },
-  calDay: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  calSelected: { borderWidth: 2, borderColor: colors.ink },
-  calNum: { fontSize: 15, fontWeight: '600' },
+  calSlot: { flex: 1, alignItems: 'center', paddingVertical: 5 },
+  calDay: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  calNum: { fontSize: 16, fontWeight: '500' },
 });
