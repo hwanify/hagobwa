@@ -2,10 +2,10 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppTile, BigNum, Button, Chevron, Divider, ListRow, Muted, Num, Ring, Row, Screen, T, Tap } from '@/components/ui';
+import { AppTile, BigNum, Button, Chevron, Divider, GHOST_HEIGHT, ListRow, Muted, Num, Ring, Row, Screen, T, Tap } from '@/components/ui';
 import { appById, type AppId } from '@/core/apps';
 import { formatDuration, minutesOf } from '@/core/format';
-import { capFor, streakDays, todayReps } from '@/core/timebank';
+import { capFor, emergencyLeft, streakDays, todayReps } from '@/core/timebank';
 import { takeCharge } from '@/features/charge/chargeAnim';
 import { EmergencyUnlock } from '@/features/lock/EmergencyUnlock';
 import { useAccessOff, useLockPicker } from '@/features/lock/LockPicker';
@@ -54,6 +54,7 @@ export default function Home() {
   const count = native ? picked : demoLocked;
   // Picked apps that Screen Time isn't locking: don't claim they are.
   const off = useAccessOff() && count > 0;
+  const emergency = native && balance < 60 && count > 0 && !off && emergencyLeft(bank, now) > 0;
 
   return (
     <Screen
@@ -61,7 +62,7 @@ export default function Home() {
       footer={
         <>
           <Button label="운동하기" onPress={() => router.push('/workout')} />
-          {native && balance < 60 && count > 0 && !off && <EmergencyUnlock />}
+          {emergency && <EmergencyUnlock />}
         </>
       }>
       <Row style={{ justifyContent: 'space-between' }}>
@@ -72,7 +73,9 @@ export default function Home() {
         {streak > 1 && <Num style={{ fontSize: 15 }}>{streak}일 연속</Num>}
       </Row>
 
-      <View style={styles.center}>
+      {/* The button that appears under 운동하기 when the apps lock takes its room from the space the ring is centred in.
+          Moving the ring back by half of it keeps the ring where it was, so only the buttons move. */}
+      <View style={[styles.center, emergency && { transform: [{ translateY: GHOST_HEIGHT / 2 }] }]}>
         <Ring ratio={shown / capFor(goalHours)} size={240} stroke={12}>
           <BigNum value={minutesOf(shown)} unit="분" size={72} moving={!!fill && fill.t < 1} />
           {fill ? (

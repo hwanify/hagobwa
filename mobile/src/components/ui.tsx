@@ -172,7 +172,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: v.bg },
-        variant === 'ghost' && { paddingVertical: 12 },
+        variant === 'ghost' && styles.ghost,
         pressed && (variant === 'ghost' ? PRESSED : { transform: [{ scale: 0.98 }] }),
         style,
       ]}
@@ -181,6 +181,9 @@ export function Button({
     </Pressable>
   );
 }
+
+/** A ghost button is this tall at every text size, so a screen can keep its place when it comes and goes. */
+export const GHOST_HEIGHT = 44;
 
 const BUTTON_OFF = {
   light: { bg: colors.dim, fg: colors.faint },
@@ -350,6 +353,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   buttonText: { fontSize: 16, fontWeight: '700' },
+  ghost: { paddingVertical: 10, minHeight: GHOST_HEIGHT },
   segment: { flexDirection: 'row', backgroundColor: colors.dim, borderRadius: 12, padding: 3 },
   segmentItem: { alignItems: 'center', paddingVertical: 8, borderRadius: 9 },
   segmentText: { fontSize: 15, fontWeight: '700' },
