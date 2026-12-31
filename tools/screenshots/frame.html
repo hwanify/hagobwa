@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;width:440px;height:956px;overflow:hidden;position:relative;background:var(--bg);font-family:"Pretendard Variable",sans-serif;transform-origin:top left}
+.head{position:absolute;left:0;right:0;top:0;height:208px;padding-top:30px;display:flex;align-items:center;justify-content:center;text-align:center}
+h1{margin:0;font-size:47px;line-height:1.2;font-weight:800;letter-spacing:-1.6px;color:var(--fg);white-space:pre-line}
+.phone{position:absolute;left:38px;top:208px;width:364px;height:764.5px;padding:10px;background:#16181B;border-radius:58px}
+.screen{width:344px;height:744.5px;border-radius:48px;overflow:hidden;position:relative;background:#fff}
+.inner{width:390px;height:844px;transform:scale(.88205);transform-origin:top left;position:relative}
+.inner img{position:absolute;inset:0;width:390px;height:844px}
+.time{position:absolute;left:0;width:132px;top:19px;text-align:center;font-size:17px;font-weight:600;letter-spacing:-.2px;color:var(--bar)}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000}
+.sys{position:absolute;right:0;width:132px;top:22px;display:flex;justify-content:center;gap:6px;align-items:center;color:var(--bar)}
+</style>
+<body>
+<div class="head"><h1 id="t"></h1></div>
+<div class="phone"><div class="screen"><div class="inner">
+  <img id="i">
+  <div class="time">9:41</div><div class="island"></div>
+  <div class="sys">
+    <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0"/><path d="M4.3 7a6 6 0 0 1 8.4 0"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="2" height="4" rx="1" fill="currentColor" opacity=".45"/></svg>
+  </div>
+</div></div></div>
+<script>
+const q=new URLSearchParams(location.search), r=document.documentElement.style;
+r.setProperty('--bg', q.get('bg')||'#F4F5F6'); r.setProperty('--fg', q.get('fg')||'#16181B'); r.setProperty('--bar', q.get('bar')||'#16181B');
+document.getElementById('t').textContent=q.get('t'); document.getElementById('i').src='raw/'+q.get('img')+'.png';
+if(q.get('z')) document.body.style.transform='scale('+q.get('z')+')';
+</script>

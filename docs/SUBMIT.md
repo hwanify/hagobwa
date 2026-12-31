@@ -18,6 +18,7 @@
 
 ## 4. 버전 페이지 (iOS 앱 → 1.0 제출 준비 중)
 - 스크린샷 (6.9인치 디스플레이): `docs/store-screenshots/store-1.png` ~ `store-5.png` 순서대로
+  - 6.3인치 칸이 따로 보이면 `docs/store-screenshots/6.3/`의 같은 번호를 올려요. 다시 만드는 법은 `tools/screenshots/README.md`.
 - 프로모션 텍스트 / 설명 / 키워드: `docs/APP_STORE.md`에서 복사
 - 지원 URL: `https://hwanify.github.io/hagobwa/`
 - 저작권: `2026 (본인 이름)`

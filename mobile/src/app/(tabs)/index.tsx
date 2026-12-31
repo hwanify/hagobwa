@@ -56,7 +56,14 @@ export default function Home() {
   const off = useAccessOff() && count > 0;
 
   return (
-    <Screen edges={['top']} footer={<Button label="운동하기" onPress={() => router.push('/workout')} />}>
+    <Screen
+      edges={['top']}
+      footer={
+        <>
+          <Button label="운동하기" onPress={() => router.push('/workout')} />
+          {native && balance < 60 && count > 0 && !off && <EmergencyUnlock />}
+        </>
+      }>
       <Row style={{ justifyContent: 'space-between' }}>
         <T style={styles.logo}>
           하고봐<T style={[styles.logo, { color: colors.red }]}>.</T>
@@ -77,13 +84,13 @@ export default function Home() {
         <Muted style={styles.today}>{reps > 0 ? `오늘 ${reps}회` : ' '}</Muted>
       </View>
 
-      {native ? <PickedApps count={count} off={off} locked={balance < 60} /> : <DemoApps />}
+      {native ? <PickedApps count={count} off={off} /> : <DemoApps />}
     </Screen>
   );
 }
 
 /** iOS: one line to the 잠금 tab, where the apps are listed and edited. */
-function PickedApps({ count, off, locked }: { count: number; off: boolean; locked: boolean }) {
+function PickedApps({ count, off }: { count: number; off: boolean }) {
   return (
     <View style={styles.apps}>
       <ListRow
@@ -96,7 +103,6 @@ function PickedApps({ count, off, locked }: { count: number; off: boolean; locke
         }
         onPress={() => router.navigate('/lock')}
       />
-      {locked && count > 0 && !off && <EmergencyUnlock />}
     </View>
   );
 }
