@@ -34,10 +34,10 @@ export function difficultyMult(d: Difficulty): number {
   return DIFFICULTIES.find((x) => x.id === d)?.mult ?? 1;
 }
 
-/** "1회 = 1분", "2회 = 1분", "1회 = 2분" */
+/** "1개에 1분", "2개에 1분", "1개에 2분" */
 export function rateLabel(exercise: ExerciseId, difficulty: Difficulty): string {
   const r = RATES[exercise][difficulty];
-  return `${r.reps}회 = ${r.minutes}분`;
+  return `${r.reps}개에 ${r.minutes}분`;
 }
 
 export function earnedSeconds(exercise: ExerciseId, reps: number, difficulty: Difficulty): number {

@@ -28,8 +28,8 @@ const CAP = 2 * 3600;
 
 describe('rates', () => {
   it('pushup 1 rep = 1 min at normal', () => {
-    expect(rateLabel('pushup', 'normal')).toBe('1회 = 1분');
-    expect(rateLabel('squat', 'hard')).toBe('4회 = 1분');
+    expect(rateLabel('pushup', 'normal')).toBe('1개에 1분');
+    expect(rateLabel('squat', 'hard')).toBe('4개에 1분');
     expect(earnedSeconds('pushup', 10, 'normal')).toBe(600);
   });
   it('difficulty scales earnings', () => {

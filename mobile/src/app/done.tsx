@@ -14,6 +14,8 @@ import { successFeedback } from '@/platform/feedback';
 import { useAppStore } from '@/store/app-store';
 import { colors } from '@/theme';
 
+const STORE_URL = 'https://apps.apple.com/kr/app/id6834964100';
+
 function formatWhen(ms: number): string {
   const d = new Date(ms);
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -61,7 +63,11 @@ export default function Done() {
   const dayReps = todayReps(bank, record.at);
 
   const share = async () => {
-    const message = `${EXERCISE_LABEL[record.exercise]} ${record.reps}회 · ${formatDuration(record.earnedSec)} 충전 · 🔥 ${streak}일 연속 #하고봐`;
+    // Plain words and a link: what a person would send a friend.
+    const message =
+      `${EXERCISE_LABEL[record.exercise]} ${record.reps}회 하고 ${formatDuration(record.earnedSec)} 충전했어요.` +
+      (streak >= 2 ? ` ${streak}일 연속이에요.` : '') +
+      `\n${STORE_URL}`;
     try {
       await Share.share({ message });
     } catch {
@@ -103,7 +109,7 @@ export default function Done() {
           <T style={styles.repsUnit}> 회</T>
         </T>
         <T style={styles.gain}>+{formatDuration(record.earnedSec)} 충전</T>
-        {capped && <T style={styles.note}>최대 충전량이 꽉 차서 {formatDuration(added)}만 쌓였어요.</T>}
+        {capped && <T style={styles.note}>최대 충전 시간이 차서 {formatDuration(added)}만 충전됐어요.</T>}
       </View>
 
       <Row style={styles.stats}>

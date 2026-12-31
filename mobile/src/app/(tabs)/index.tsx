@@ -77,7 +77,7 @@ export default function Home() {
           {fill ? (
             <Num style={[styles.caption, { color: colors.red }]}>+{formatDuration(fill.addedSec)}</Num>
           ) : (
-            <Muted style={styles.caption}>{count === 0 || off ? '모은 시간' : balance >= 60 ? '쓸 수 있어요' : '잠겨 있어요'}</Muted>
+            <Muted style={styles.caption}>{count === 0 || off ? '충전한 시간' : balance >= 60 ? '쓸 수 있어요' : '잠겨 있어요'}</Muted>
           )}
         </Ring>
         {/* Always takes its line, so the ring doesn't move after the day's first set. */}

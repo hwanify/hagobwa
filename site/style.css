@@ -45,14 +45,8 @@ h1, h2, p { margin: 0; }
 .how h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 12px; }
 .how img { width: 100%; border: 1px solid var(--line); border-radius: 30px; }
 
-.faq { padding: 56px 0 24px; max-width: 640px; }
-.faq h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
-.faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
-.faq summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-.faq summary::after { content: "+"; color: var(--mute); font-weight: 400; font-size: 20px; line-height: 1.2; }
-.faq details[open] summary::after { content: "–"; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq details p { color: var(--mute); font-size: 15px; margin-top: 8px; }
+.facts { padding: 56px 0 24px; font-size: 16px; }
+.facts p + p { margin-top: 6px; }
 
 footer { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 32px; padding-bottom: 48px; font-size: 14px; color: var(--mute); }
 footer a { text-decoration: none; }

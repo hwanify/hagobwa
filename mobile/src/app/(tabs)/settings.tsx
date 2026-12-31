@@ -72,7 +72,7 @@ export default function Settings() {
         <H1 style={{ marginTop: 8 }}>설정</H1>
       </Pressable>
 
-      <T style={styles.label}>모을 수 있는 최대 시간</T>
+      <T style={styles.label}>최대 충전 시간</T>
       <Segmented options={HOURS} value={String(s.goalHours)} onChange={(h) => s.updateSettings({ goalHours: Number(h) })} />
 
       <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
