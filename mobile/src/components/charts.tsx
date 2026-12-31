@@ -94,7 +94,7 @@ export function MonthCalendar({
                   <Num
                     style={[
                       styles.calNum,
-                      { color: level >= 3 ? colors.white : future ? '#C3C6CB' : level > 0 ? colors.ink : colors.mute },
+                      { color: level >= 3 ? colors.white : future ? colors.faint : level > 0 ? colors.ink : colors.mute },
                       d.day === today && { fontWeight: '800' },
                       d.day === today && level === 0 && { color: colors.red },
                     ]}

@@ -103,7 +103,7 @@ export default function Workout() {
         { text: '충전하고 나가기', onPress: finish },
       ]);
     } else {
-      ask('나갈까요?', `지금까지 한 ${count}회는 저장되지 않아요.`, [
+      ask('나갈까요?', `지금까지 한 ${count}회는 사라져요.`, [
         { text: '계속하기', style: 'cancel' },
         { text: '나가기', style: 'destructive', onPress: leave },
       ]);

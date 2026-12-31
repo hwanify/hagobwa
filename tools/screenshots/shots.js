@@ -74,6 +74,8 @@ const STATES = {
     p.on('pageerror', (e) => console.log('pageerror', file, e.message.slice(0, 160)));
     await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(1800);
     if (tap) { await p.getByText(tap, { exact: true }).last().click(); await p.waitForTimeout(500); }
+    // Under load a picture can still be arriving; a half-drawn icon looks like a bug in the app.
+    await p.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
     await p.screenshot({ path: file, ...(jpeg && { type: 'jpeg', quality: 84 }) }); await ctx.close();
   };
   const page = async (file, url, w, h, scale, jpeg) => {

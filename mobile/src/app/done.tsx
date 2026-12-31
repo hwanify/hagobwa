@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   reps: { color: colors.paper, fontSize: 104, fontWeight: '800', letterSpacing: -4, lineHeight: 108, marginTop: 4 },
   repsUnit: { color: 'rgba(255,255,255,0.55)', fontSize: 32, fontWeight: '700', letterSpacing: 0 },
   gain: { color: '#FF6B6F', fontSize: 22, fontWeight: '800', marginTop: -4 },
-  note: { color: 'rgba(255,255,255,0.6)', fontSize: 12, marginTop: 8 },
+  note: { color: 'rgba(255,255,255,0.6)', fontSize: 13, marginTop: 8 },
   stats: { paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.18)' },
   divider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.18)' },
   statLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 13, fontWeight: '600' },

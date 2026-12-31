@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
   // The figure grows with the room left between the text blocks.
   artWrap: { flexGrow: 1, minHeight: 180, maxHeight: 420, marginVertical: 16, overflow: 'hidden' },
   art: { position: 'absolute', width: '100%', height: '100%' },
-  note: { fontSize: 14, lineHeight: 21 },
+  note: { fontSize: 15, lineHeight: 22 },
 });

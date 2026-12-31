@@ -6,6 +6,8 @@ export const colors = {
   line: '#E6E7EA',
   ink: '#16181B',
   mute: '#6A6E75',
+  /** Disabled text, chevrons, placeholders. */
+  faint: '#B4B7BC',
   red: '#E0454A',
   white: '#FFFFFF',
   dim: '#ECEDF0',

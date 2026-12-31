@@ -42,7 +42,7 @@ function Summary({ pushup, squat, earnedSec, usedSec }: { pushup: number; squat:
   const total = pushup + squat;
   return (
     <View style={{ marginTop: 28 }}>
-      <BigNum value={total.toLocaleString('ko-KR')} unit="회" size={56} color={total === 0 ? '#B4B7BC' : undefined} />
+      <BigNum value={total.toLocaleString('ko-KR')} unit="회" size={56} color={total === 0 ? colors.faint : undefined} />
       {/* With one kind of exercise the split would only repeat the total. */}
       {pushup > 0 && squat > 0 && <Muted style={{ fontSize: 15 }}>{splitText(pushup, squat)}</Muted>}
       <Row style={{ marginTop: 20, gap: 32 }}>
@@ -158,6 +158,6 @@ export default function Stats() {
 const styles = StyleSheet.create({
   record: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 16 },
   recordTime: { width: 48, fontSize: 15, fontWeight: '600', color: colors.mute },
-  dayHead: { fontSize: 14, fontWeight: '600' },
+  dayHead: { fontSize: 13, fontWeight: '600' },
   dayLine: { justifyContent: 'space-between', marginTop: 24 },
 });

@@ -159,7 +159,7 @@ export function Button({
   onDark?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const v = !disabled ? BUTTON[variant] : variant === 'ghost' ? { bg: 'transparent', fg: '#A9ADB3' } : onDark ? BUTTON_OFF.dark : BUTTON_OFF.light;
+  const v = !disabled ? BUTTON[variant] : variant === 'ghost' ? { bg: 'transparent', fg: colors.faint } : onDark ? BUTTON_OFF.dark : BUTTON_OFF.light;
   return (
     <Pressable
       accessibilityRole="button"
@@ -174,13 +174,13 @@ export function Button({
         style,
       ]}
     >
-      <T style={[styles.buttonText, { color: v.fg }, variant === 'ghost' && { fontSize: 14 }]}>{label}</T>
+      <T style={[styles.buttonText, { color: v.fg }, variant === 'ghost' && { fontSize: 15 }]}>{label}</T>
     </Pressable>
   );
 }
 
 const BUTTON_OFF = {
-  light: { bg: colors.dim, fg: '#A0A4AB' },
+  light: { bg: colors.dim, fg: colors.faint },
   dark: { bg: 'rgba(255,255,255,0.1)', fg: 'rgba(255,255,255,0.4)' },
 };
 
@@ -267,7 +267,7 @@ export function Toggle({ label, value, onChange }: { label: string; value: boole
 }
 
 export function Chevron() {
-  return <Ionicons name="chevron-forward" size={16} color="#B4B7BC" />;
+  return <Ionicons name="chevron-forward" size={16} color={colors.faint} />;
 }
 
 /* ---------- bits ---------- */
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   text: { color: colors.ink, fontFamily: font.family, fontSize: 15 },
   h1: { fontSize: 28, fontWeight: '800', letterSpacing: -0.8, lineHeight: 36 },
   h2: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
-  muted: { color: colors.mute, fontSize: 14, lineHeight: 21 },
+  muted: { color: colors.mute, fontSize: 15, lineHeight: 22 },
   // Numbers: the system face with fixed-width digits, so counts don't jitter as they change.
   mono: { fontWeight: '700', fontVariant: ['tabular-nums'] },
   button: {
@@ -346,6 +346,6 @@ const styles = StyleSheet.create({
   buttonText: { fontSize: 16, fontWeight: '700' },
   segment: { flexDirection: 'row', backgroundColor: colors.dim, borderRadius: 12, padding: 3 },
   segmentItem: { alignItems: 'center', paddingVertical: 8, borderRadius: 9 },
-  segmentText: { fontSize: 14, fontWeight: '700' },
+  segmentText: { fontSize: 15, fontWeight: '700' },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
 });

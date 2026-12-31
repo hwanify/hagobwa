@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Muted, T, Tap } from '@/components/ui';
+import { Button, Muted } from '@/components/ui';
 import { EMERGENCY_GRANT_SEC, emergencyLeft } from '@/core/timebank';
 import { ask } from '@/platform/ask';
 import { useAppStore, useNow } from '@/store/app-store';
-import { colors } from '@/theme';
 
 /**
  * For when you really can't work out: opens the locked apps for 5 minutes, once a day.
@@ -33,15 +32,10 @@ export function EmergencyUnlock() {
       },
     ]);
 
-  return (
-    <Tap onPress={confirm} style={styles.btn}>
-      <T style={styles.link}>비상 {minutes}분 열기</T>
-    </Tap>
-  );
+  return <Button variant="ghost" label={`비상 ${minutes}분 열기`} onPress={confirm} />;
 }
 
 const styles = StyleSheet.create({
-  btn: { paddingVertical: 14, alignItems: 'center' },
-  link: { color: colors.mute, fontWeight: '600', fontSize: 15 },
-  text: { textAlign: 'center', paddingVertical: 12, fontSize: 13 },
+  // Takes the place of the button above, at the same height.
+  text: { textAlign: 'center', paddingVertical: 12 },
 });
