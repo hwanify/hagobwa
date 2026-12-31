@@ -10,6 +10,7 @@ import { Button, Row, Segmented, T, Tap } from '@/components/ui';
 import { formatDuration } from '@/core/format';
 import { withJosa } from '@/core/josa';
 import { earnedSeconds, EXERCISES, type ExerciseId } from '@/core/rates';
+import { capFor } from '@/core/timebank';
 import PoseCamera from '@/features/pose/PoseCamera';
 import SetupGuide from '@/features/pose/SetupGuide';
 import type { CameraStatus } from '@/features/pose/types';
@@ -29,6 +30,8 @@ export default function Workout() {
   const sound = useAppStore((s) => s.sound);
   const update = useAppStore((s) => s.updateSettings);
   const logWorkout = useAppStore((s) => s.logWorkout);
+  const balanceSec = useAppStore((s) => s.bank.balanceSec);
+  const goalHours = useAppStore((s) => s.goalHours);
   const guideSeen = useAppStore((s) => s.guideSeen);
 
   const [exercise, setExercise] = useState<ExerciseId>('pushup');
@@ -91,7 +94,9 @@ export default function Workout() {
     else closeScreen();
   };
 
-  const gainPreview = earnedSeconds(exercise, count, difficulty);
+  // What the button will really add: the reps' worth, but no more than the bank has room for.
+  const worth = earnedSeconds(exercise, count, difficulty);
+  const gainPreview = Math.floor(Math.min(worth, Math.max(0, capFor(goalHours) - balanceSec)) / 60) * 60;
 
   // Counted reps are only kept by charging: ask before throwing them away.
   const close = () => {
@@ -154,7 +159,7 @@ export default function Workout() {
             onDark
             label={gainPreview > 0 ? `${formatDuration(gainPreview)} 충전하기` : '충전하기'}
             onPress={finish}
-            disabled={gainPreview === 0}
+            disabled={worth === 0}
           />
         </Row>
       </View>

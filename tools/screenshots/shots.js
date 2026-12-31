@@ -47,7 +47,7 @@ const FRAMES = [
   { n: 4, img: 'apps', t: '잠글 앱은\n내가 골라요' },
   { n: 5, img: 'stats', t: '운동한 날이\n쌓여요' },
 ];
-// name, route, text to tap first, state: empty = new user, locked = no time left, fresh = before onboarding
+// name, route, text to tap first, state (see STATES; fresh = before onboarding)
 const LOOK = [
   ['onboarding', '/onboarding?picked=0', '', 'fresh'], ['onboarding-denied', '/onboarding?picked=0&denied', '계속', 'fresh'], ['onboarding-picked', '/onboarding', '', 'fresh'],
   ['home', '/'], ['home-locked', '/', '', 'locked'], ['home-new', '/?picked=0', '', 'empty'], ['home-off', '/?off'],
@@ -56,11 +56,17 @@ const LOOK = [
   ['settings', '/settings'], ['guide-1', '/workout?cam=setup', '', 'noguide'], ['guide-2', '/workout?cam=setup', '다음', 'noguide'],
   ['workout-setup', '/workout?cam=setup'], ['workout-count', '/workout?cam=photo&n=23'], ['workout-loading', '/workout?cam=loading'],
   ['workout-denied', '/workout?cam=denied'], ['workout-offline', '/workout?cam=offline'], ['done', '/done?id=w0&fresh=1&added=1380'], ['done-record', '/done?id=w3'],
+  // Less common states, where a number on screen is most likely to be wrong.
+  ['workout-squat', '/workout?cam=setup', '스쿼트'], ['workout-capped', '/workout?cam=photo&n=42', '', 'capped'], ['workout-full', '/workout?cam=photo&n=12', '', 'full'],
+  ['done-capped', '/done?id=w0&fresh=1&added=600', '', 'capped'], ['done-lapsed', '/done?id=w6', '', 'lapsed'], ['home-full', '/', '', 'full'], ['home-lapsed', '/', '', 'lapsed'],
 ];
 const STATES = {
   empty: { bank: { balanceSec: 0, workouts: [], usage: {}, emergency: { day: '', used: 0 }, session: null } },
   locked: { bank: { balanceSec: 0, workouts, usage, emergency: { day: '', used: 0 }, session: null } },
   noguide: { guideSeen: [] },
+  capped: { goalHours: 1, bank: { balanceSec: 3000, workouts, usage, emergency: { day: '', used: 0 }, session: null } }, // room for 10 more minutes
+  full: { bank: { balanceSec: 7200, workouts, usage, emergency: { day: '', used: 0 }, session: null } },
+  lapsed: { bank: { balanceSec: 300, workouts: workouts.filter((w) => now - w.at > 5 * day), usage: {}, emergency: { day: '', used: 0 }, session: null } }, // nothing for five days
 };
 
 (async () => {

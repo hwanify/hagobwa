@@ -6,7 +6,7 @@
 tools/screenshots/build.sh                                        # 약 10초
 NODE_PATH=$(npm root -g) node tools/screenshots/shots.js store    # docs/store-screenshots/
 NODE_PATH=$(npm root -g) node tools/screenshots/shots.js site     # site/assets/
-NODE_PATH=$(npm root -g) node tools/screenshots/shots.js look     # 모든 화면을 두 크기로 (점검용)
+NODE_PATH=$(npm root -g) node tools/screenshots/shots.js look     # 모든 화면과 드문 상태를 두 크기로 (점검용)
 ```
 
 - 실제 스크린타임과 카메라는 브라우저에 없어서, `fake-native.py`가 임시 복사본에만 대역을 넣어요. `mobile/`은 건드리지 않아요.

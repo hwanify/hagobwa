@@ -58,14 +58,16 @@ export default function Done() {
 
   const added = p.added !== undefined ? Number(p.added) : record.earnedSec;
   const capped = fresh && added < record.earnedSec;
-  const now = Date.now();
-  const streak = streakDays(bank, now);
+  // What really went into the bank: less than the reps were worth when the bank was nearly full.
+  const gained = capped ? added : record.earnedSec;
+  // The streak as it stood on the day of this workout, so an old record never shows "0일".
+  const streak = streakDays(bank, record.at);
   const dayReps = todayReps(bank, record.at);
 
   const share = async () => {
     // Plain words and a link: what a person would send a friend.
     const message =
-      `${EXERCISE_LABEL[record.exercise]} ${record.reps}회 하고 ${formatDuration(record.earnedSec)} 충전했어요.` +
+      `${EXERCISE_LABEL[record.exercise]} ${record.reps}회 하고 ${formatDuration(gained)} 충전했어요.` +
       (streak >= 2 ? ` ${streak}일 연속이에요.` : '') +
       `\n${STORE_URL}`;
     try {
@@ -108,8 +110,8 @@ export default function Done() {
           {record.reps}
           <T style={styles.repsUnit}> 회</T>
         </T>
-        <T style={styles.gain}>+{formatDuration(record.earnedSec)} 충전</T>
-        {capped && <T style={styles.note}>최대 충전 시간이 차서 {formatDuration(added)}만 충전됐어요.</T>}
+        <T style={styles.gain}>+{formatDuration(gained)} 충전</T>
+        {capped && <T style={styles.note}>최대 충전 시간이 찼어요.</T>}
       </View>
 
       <Row style={styles.stats}>
