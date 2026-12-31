@@ -43,7 +43,8 @@ function Summary({ pushup, squat, earnedSec, usedSec }: { pushup: number; squat:
   return (
     <View style={{ marginTop: 28 }}>
       <BigNum value={total.toLocaleString('ko-KR')} unit="회" size={56} color={total === 0 ? '#B4B7BC' : undefined} />
-      {total > 0 && <Muted style={{ fontSize: 15 }}>{splitText(pushup, squat)}</Muted>}
+      {/* With one kind of exercise the split would only repeat the total. */}
+      {pushup > 0 && squat > 0 && <Muted style={{ fontSize: 15 }}>{splitText(pushup, squat)}</Muted>}
       <Row style={{ marginTop: 20, gap: 32 }}>
         <Figure label="충전" sec={earnedSec} />
         <Figure label="사용" sec={usedSec} />

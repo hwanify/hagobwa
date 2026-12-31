@@ -89,20 +89,12 @@ export default function Home() {
   );
 }
 
-/** iOS: one line to the 잠금 tab, where the apps are listed and edited. */
+/** iOS: shown only while something is left to do. The picked apps themselves live in the 잠금 tab. */
 function PickedApps({ count, off }: { count: number; off: boolean }) {
+  if (count > 0 && !off) return null;
   return (
     <View style={styles.apps}>
-      <ListRow
-        label={off ? '스크린타임이 꺼져 있어요' : count > 0 ? '잠근 앱' : '잠글 앱 고르기'}
-        right={
-          <Row style={{ gap: 6 }}>
-            {count > 0 && !off && <Num style={{ fontSize: 16, color: colors.mute }}>{count}</Num>}
-            <Chevron />
-          </Row>
-        }
-        onPress={() => router.navigate('/lock')}
-      />
+      <ListRow label={off ? '스크린타임이 꺼져 있어요' : '잠글 앱 고르기'} onPress={() => router.navigate('/lock')} />
     </View>
   );
 }

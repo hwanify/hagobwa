@@ -62,9 +62,12 @@ export default function Onboarding() {
           </Tap>
         </View>
       ) : (
-        <Muted style={styles.note}>
-          잠글 앱은 아이폰 스크린타임에서 골라요.{'\n'}어떤 앱을 골랐는지 하고봐는 알 수 없어요.
-        </Muted>
+        // Said before the picker opens; once apps are picked there is nothing left to explain.
+        !picked && (
+          <Muted style={styles.note}>
+            잠글 앱은 아이폰 스크린타임에서 골라요.{'\n'}어떤 앱을 골랐는지 하고봐는 알 수 없어요.
+          </Muted>
+        )
       )}
       {picker.element}
     </Screen>
