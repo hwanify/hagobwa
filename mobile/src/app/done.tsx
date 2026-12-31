@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 
-import { Button, Muted, Row, Screen, T } from '@/components/ui';
+import { Button, Muted, Row, Screen, T, Tap } from '@/components/ui';
 import { appById } from '@/core/apps';
 import { formatDuration } from '@/core/format';
 import { EXERCISE_LABEL } from '@/core/rates';
@@ -118,9 +118,9 @@ export default function Done() {
         </View>
       </Row>
 
-      <Pressable accessibilityRole="button" onPress={share} hitSlop={8} style={styles.share}>
+      <Tap onPress={share} hitSlop={8} style={styles.share}>
         <T style={styles.shareText}>친구에게 자랑하기</T>
-      </Pressable>
+      </Tap>
       {shareNote ? <T style={[styles.note, { textAlign: 'center' }]}>{shareNote}</T> : null}
     </Screen>
   );

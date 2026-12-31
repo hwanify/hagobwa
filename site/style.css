@@ -1,14 +1,10 @@
-/* Same tokens and shapes as the app (mobile/src/theme.ts, components/ui.tsx). */
+/* Same colours as the app (mobile/src/theme.ts). */
 :root {
-  --paper: #F7F7F3;
-  --ground: #ECEDE7;
-  --line: #D5D6CF;
+  --paper: #FFFFFF;
+  --line: #E6E7EA;
   --ink: #16181B;
-  --mute: #5C5F66;
+  --mute: #6A6E75;
   --red: #E0454A;
-  --white: #FFFFFF;
-  --r-md: 16px;
-  --r-lg: 22px;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -17,93 +13,62 @@ body {
   background: var(--paper);
   color: var(--ink);
   /* iPhone: the same system font the app uses. Elsewhere: Pretendard, which is close to it. */
-  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif;
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif;
   word-break: keep-all;
 }
 a { color: inherit; }
-img { max-width: 100%; display: block; }
-.num { font-family: Menlo, ui-monospace, monospace; font-weight: 700; }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, p { margin: 0; }
 
-.nav {
-  position: sticky; top: 0; z-index: 5;
-  display: flex; justify-content: space-between; align-items: center;
-  max-width: 960px; margin: 0 auto; padding: 14px 24px;
-  background: rgba(247, 247, 243, 0.92);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
+.nav, main, footer { max-width: 960px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.nav { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; padding-bottom: 16px; }
 .logo { font-size: 24px; font-weight: 900; letter-spacing: -1px; text-decoration: none; }
 .logo span { color: var(--red); }
-.logo.small { font-size: 20px; margin: 0 0 8px; }
-.nav-link { font-size: 13px; font-weight: 600; color: var(--mute); text-decoration: none; }
+.nav-link { font-size: 15px; font-weight: 600; color: var(--mute); text-decoration: none; }
 
-main { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-section { padding: 44px 0; }
-h1, h2, h3 { margin: 0; }
-h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.8px; line-height: 36px; }
-h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 16px; }
-h3 { font-size: 15px; font-weight: 700; }
-p { margin: 4px 0 0; }
-.muted, .steps p, .card p, .faq details p { color: var(--mute); font-size: 14px; line-height: 21px; }
-
-/* Hero: like the app's home screen */
-.hero { padding-top: 28px; }
-.hero-icon { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 20px; }
-.hero h1 { font-size: clamp(30px, 8vw, 44px); line-height: 1.25; }
-.lead { color: var(--mute); font-size: 16px; line-height: 24px; margin-top: 10px; }
-.cta { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
+.hero { padding: 32px 0 48px; }
+.hero h1 { font-size: clamp(34px, 9vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.22; }
+.lead { color: var(--mute); font-size: 17px; margin-top: 12px; }
 .btn {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  border-radius: var(--r-md); padding: 16px;
-  font-size: 16px; font-weight: 700; text-decoration: none;
-  background: var(--red); color: var(--white);
+  display: block; max-width: 420px; margin-top: 28px; padding: 16px 28px; border-radius: 16px;
+  background: var(--red); color: #fff; font-size: 17px; font-weight: 700; text-align: center; text-decoration: none;
 }
-.btn.quiet { background: var(--ground); color: var(--ink); }
-.btn.soon { cursor: default; }
-.note { font-size: 13px; color: var(--mute); margin-top: 10px; }
+.note { font-size: 14px; color: var(--mute); margin-top: 12px; }
 
-/* Grey cards, as on 홈 / 기록 */
-.card { background: var(--ground); border-radius: var(--r-md); padding: 16px; }
-.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.steps li { display: flex; gap: 12px; align-items: flex-start; background: var(--ground); border-radius: var(--r-md); padding: 16px; }
-.steps b {
-  flex: none; width: 28px; height: 28px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--red); color: var(--white); font-size: 13px;
+/* Three screens, in order. On a phone they slide sideways, with the next one peeking in. */
+.how {
+  list-style: none; margin: 0 -24px; padding: 0 24px 8px;
+  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 24px; scrollbar-width: none;
 }
+.how::-webkit-scrollbar { display: none; }
+.how li { flex: none; width: min(68vw, 264px); scroll-snap-align: start; }
+.how h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 12px; }
+.how img { width: 100%; border: 1px solid var(--line); border-radius: 30px; }
 
-.shots { padding-top: 0; }
-.rail {
-  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
-  margin: 0 -24px; padding: 0 24px 8px; scrollbar-width: none;
-}
-.rail::-webkit-scrollbar { display: none; }
-.rail img { flex: none; width: min(60vw, 230px); height: auto; border-radius: var(--r-lg); scroll-snap-align: center; }
-
-.grid { display: grid; gap: 8px; grid-template-columns: 1fr; }
-
-.faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
-.faq summary { font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-.faq summary::after { content: "+"; color: var(--mute); font-weight: 400; font-size: 20px; line-height: 1; }
+.faq { padding: 56px 0 24px; max-width: 640px; }
+.faq h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+.faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+.faq summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.faq summary::after { content: "+"; color: var(--mute); font-weight: 400; font-size: 20px; line-height: 1.2; }
 .faq details[open] summary::after { content: "–"; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq details p { margin-top: 8px; }
+.faq details p { color: var(--mute); font-size: 15px; margin-top: 8px; }
 
-footer { max-width: 960px; margin: 16px auto 0; padding: 28px 24px 48px; border-top: 1px solid var(--line); font-size: 13px; }
-footer p { margin: 4px 0; }
-footer a { text-decoration: underline; text-underline-offset: 3px; }
+footer { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 32px; padding-bottom: 48px; font-size: 14px; color: var(--mute); }
+footer a { text-decoration: none; }
 
 @media (min-width: 760px) {
-  .steps ol { grid-template-columns: repeat(3, 1fr); }
-  .steps li { flex-direction: column; }
-  .grid { grid-template-columns: repeat(2, 1fr); }
-  .rail { justify-content: center; margin: 0; padding: 0 0 8px; }
-  .rail img { width: 172px; }
+  .hero { padding: 56px 0 72px; }
+  .btn { display: inline-block; }
+  .how { margin: 0; padding: 0; gap: 40px; overflow: visible; }
+  .how li { flex: 1; width: auto; max-width: 280px; }
 }
 
 /* Policy page */
-.doc { max-width: 680px; margin: 0 auto; padding: 16px 24px 56px; }
-.doc h1 { margin-top: 8px; }
-.doc h2 { font-size: 17px; margin: 28px 0 6px; }
+.doc { max-width: 680px; margin: 0 auto; padding: 16px 24px 56px; font-size: 15px; }
+.doc h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-top: 8px; }
+.doc h2 { font-size: 17px; font-weight: 700; margin: 28px 0 6px; }
+.doc p { margin-top: 6px; }
 .doc ul { padding-left: 20px; margin: 6px 0 0; }
 .doc li { margin: 4px 0; }
 .doc hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }

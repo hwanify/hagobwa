@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { MonthCalendar, WeekBars } from '@/components/charts';
-import { BigNum, Chevron, Divider, H1, Muted, Num, Row, Screen, Segmented, T } from '@/components/ui';
+import { BigNum, Chevron, Divider, H1, Muted, Num, Row, Screen, Segmented, T, Tap } from '@/components/ui';
 import { addDays, startOfDay, startOfWeek, WEEKDAY_LABELS } from '@/core/dates';
 import { formatDuration } from '@/core/format';
 import { EXERCISE_LABEL } from '@/core/rates';
@@ -64,11 +64,10 @@ function Figure({ label, sec }: { label: string; sec: number }) {
 /** One workout: time, what was done, the time it earned. Opens its 충전 screen. */
 function RecordRow({ w, today }: { w: WorkoutRecord; today: number }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${dayTitle(startOfDay(w.at), today)} ${timeOf(w.at)} ${EXERCISE_LABEL[w.exercise]} ${w.reps}회, ${formatDuration(w.earnedSec)} 충전`}
+    <Tap
+      label={`${dayTitle(startOfDay(w.at), today)} ${timeOf(w.at)} ${EXERCISE_LABEL[w.exercise]} ${w.reps}회, ${formatDuration(w.earnedSec)} 충전`}
       onPress={() => openCharge(w.id)}
-      style={({ pressed }) => [styles.record, pressed && { opacity: 0.5 }]}
+      style={styles.record}
     >
       <Num style={styles.recordTime}>{timeOf(w.at)}</Num>
       <T style={{ flex: 1, fontSize: 16, fontWeight: '600' }}>
@@ -76,7 +75,7 @@ function RecordRow({ w, today }: { w: WorkoutRecord; today: number }) {
       </T>
       <Num style={{ fontSize: 15, fontWeight: '600', color: colors.mute }}>+{formatDuration(w.earnedSec)}</Num>
       <Chevron />
-    </Pressable>
+    </Tap>
   );
 }
 

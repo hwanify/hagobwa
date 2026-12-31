@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
-import { PermissionsAndroid, Platform, StyleSheet, View } from 'react-native';
+import {  PermissionsAndroid, Platform, StyleSheet, View  } from 'react-native';
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
 import { guideFor, type Guide } from '@/core/guide';

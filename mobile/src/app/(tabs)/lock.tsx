@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppTile, Button, Divider, H1, Muted, Row, Screen, T, Toggle } from '@/components/ui';
+import { AppTile, Button, Divider, H1, Muted, Row, Screen, T, Tap, Toggle } from '@/components/ui';
 import { LOCKABLE_APPS, type AppId } from '@/core/apps';
 import { formatDuration } from '@/core/format';
 import { EmergencyUnlock } from '@/features/lock/EmergencyUnlock';
@@ -43,9 +43,9 @@ export default function Lock() {
       <Row style={{ justifyContent: 'space-between', marginTop: 8 }}>
         <H1>잠근 앱</H1>
         {native && count > 0 && (
-          <Pressable accessibilityRole="button" onPress={() => void picker.open()} hitSlop={12} disabled={picker.saving}>
+          <Tap onPress={() => void picker.open()} hitSlop={12} disabled={picker.saving}>
             <T style={{ fontSize: 16, fontWeight: '700', color: picker.saving ? colors.mute : colors.ink }}>편집</T>
-          </Pressable>
+          </Tap>
         )}
       </Row>
       <Muted style={styles.state}>

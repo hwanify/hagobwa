@@ -3,10 +3,10 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Row, Segmented, T } from '@/components/ui';
+import { Button, Row, Segmented, T, Tap } from '@/components/ui';
 import { formatDuration } from '@/core/format';
 import { withJosa } from '@/core/josa';
 import { earnedSeconds, EXERCISES, type ExerciseId } from '@/core/rates';
@@ -132,13 +132,13 @@ export default function Workout() {
       <View style={{ flex: 1 }}>
         <PoseCamera exercise={exercise} onRep={addRep} onStatus={setCamera} top={top + CONTROL} />
         <Row style={[styles.controls, { top }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={close} hitSlop={6} style={styles.round}>
+          <Tap label="닫기" onPress={close} hitSlop={6} style={styles.round}>
             <Ionicons name="close" size={24} color={colors.white} />
-          </Pressable>
+          </Tap>
           <Segmented options={EXERCISES} value={exercise} onChange={switchExercise} onVideo />
-          <Pressable accessibilityRole="button" accessibilityLabel="폰 놓는 법" onPress={() => setGuideOpen(true)} hitSlop={6} style={styles.round}>
+          <Tap label="폰 놓는 법" onPress={() => setGuideOpen(true)} hitSlop={6} style={styles.round}>
             <Ionicons name="help" size={22} color={colors.white} />
-          </Pressable>
+          </Tap>
         </Row>
       </View>
 

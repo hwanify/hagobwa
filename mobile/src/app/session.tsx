@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import {  Platform, StyleSheet, View  } from 'react-native';
 
 import { Button, Num, Screen, T } from '@/components/ui';
 import { appById } from '@/core/apps';

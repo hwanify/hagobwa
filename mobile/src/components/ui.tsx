@@ -106,6 +106,43 @@ export function BigNum({
 
 /* ---------- buttons ---------- */
 
+/** How everything tappable except a filled button answers a touch. */
+const PRESSED = { opacity: 0.5 };
+
+/** A tappable word, icon or row: dims while pressed, so a tap never feels ignored. */
+export function Tap({
+  onPress,
+  label,
+  role = 'button',
+  disabled,
+  hitSlop,
+  style,
+  children,
+}: {
+  onPress: () => void;
+  /** For screen readers, when the content isn't text. */
+  label?: string;
+  role?: 'button' | 'link';
+  disabled?: boolean;
+  hitSlop?: number;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  return (
+    <Pressable
+      accessibilityRole={role}
+      accessibilityLabel={label}
+      accessibilityState={disabled ? { disabled: true } : undefined}
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={hitSlop}
+      style={({ pressed }) => [style, pressed && PRESSED]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
 export function Button({
   label,
   onPress,
@@ -133,7 +170,7 @@ export function Button({
         styles.button,
         { backgroundColor: v.bg },
         variant === 'ghost' && { paddingVertical: 12 },
-        pressed && { transform: [{ scale: 0.98 }] },
+        pressed && (variant === 'ghost' ? PRESSED : { transform: [{ scale: 0.98 }] }),
         style,
       ]}
     >
@@ -206,7 +243,7 @@ export function ListRow({
       accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
       disabled={!onPress}
-      style={({ pressed }) => [styles.listRow, pressed && { opacity: 0.5 }]}
+      style={({ pressed }) => [styles.listRow, pressed && PRESSED]}
     >
       <T style={{ flex: 1, fontSize: 16, fontWeight: '600', color: colors[tone] }}>{label}</T>
       {right === undefined ? onPress && <Chevron /> : right}

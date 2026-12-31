@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import {  StyleSheet, View  } from 'react-native';
 
 import { guideFor, type Guide } from '@/core/guide';
 import { RepCounter, type Landmark } from '@/core/repCounter';

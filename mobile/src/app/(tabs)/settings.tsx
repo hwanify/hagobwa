@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import {  Linking, Pressable, StyleSheet, View  } from 'react-native';
 
 import { Button, H1, ListRow, Muted, Row, Screen, Segmented, T, Toggle } from '@/components/ui';
 import { DIFFICULTIES, rateLabel } from '@/core/rates';

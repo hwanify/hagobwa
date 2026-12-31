@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { Muted, T } from '@/components/ui';
+import { Muted, T, Tap } from '@/components/ui';
 import { EMERGENCY_GRANT_SEC, emergencyLeft } from '@/core/timebank';
 import { ask } from '@/platform/ask';
 import { useAppStore, useNow } from '@/store/app-store';
@@ -34,9 +34,9 @@ export function EmergencyUnlock() {
     ]);
 
   return (
-    <Pressable accessibilityRole="button" onPress={confirm} style={styles.btn}>
+    <Tap onPress={confirm} style={styles.btn}>
       <T style={styles.link}>비상 {minutes}분 열기</T>
-    </Pressable>
+    </Tap>
   );
 }
 

@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Linking, StyleSheet, View } from 'react-native';
 
-import { Button, H1, Muted, Screen, T } from '@/components/ui';
+import { Button, H1, Muted, Screen, T, Tap } from '@/components/ui';
 import { DEFAULT_LOCKED } from '@/core/apps';
 import { useLockPicker } from '@/features/lock/LockPicker';
 import { blocker } from '@/platform/blocker';
@@ -48,7 +48,7 @@ export default function Onboarding() {
       }
     >
       <H1 style={styles.title}>운동한 만큼만{'\n'}앱이 열려요</H1>
-      <Muted style={styles.body}>푸시업 1회에 1분. 다 쓰면 다시 잠겨요.</Muted>
+      <Muted style={styles.body}>푸시업 1개에 1분. 다 쓰면 다시 잠겨요.</Muted>
 
       <View style={styles.artWrap}>
         <Image source={require('../../assets/images/guide/pushup-view.jpg')} style={styles.art} resizeMode="cover" />
@@ -57,9 +57,9 @@ export default function Onboarding() {
       {denied ? (
         <View>
           <T style={styles.note}>스크린타임 접근이 꺼져 있으면 앱을 잠글 수 없어요.</T>
-          <Pressable accessibilityRole="link" onPress={() => void Linking.openSettings()} hitSlop={8} style={{ marginTop: 6 }}>
+          <Tap role="link" onPress={() => void Linking.openSettings()} hitSlop={8} style={{ marginTop: 6 }}>
             <T style={[styles.note, { fontWeight: '700' }]}>설정 열기</T>
-          </Pressable>
+          </Tap>
         </View>
       ) : (
         <Muted style={styles.note}>

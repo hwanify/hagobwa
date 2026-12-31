@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Screen, T } from '@/components/ui';
+import { Button, Screen, T, Tap } from '@/components/ui';
 import { appById } from '@/core/apps';
 import { withJosa } from '@/core/josa';
 import { repsNeeded } from '@/core/rates';
@@ -45,8 +45,7 @@ export default function Blocked() {
       footer={
         <>
           <Button label="운동하기" onPress={() => router.replace({ pathname: '/workout', params: { back: target.id } })} />
-          <Pressable
-            accessibilityRole="button"
+          <Tap
             disabled={left <= 0 || wait !== null}
             onPress={() => setWait(EMERGENCY_WAIT_SEC)}
             style={{ paddingVertical: 14 }}
@@ -54,13 +53,13 @@ export default function Blocked() {
             <T style={styles.emergency}>
               {wait !== null ? `${wait}초 뒤에 열려요` : left > 0 ? '비상 5분 열기' : '오늘 비상 해제를 다 썼어요'}
             </T>
-          </Pressable>
+          </Tap>
         </>
       }
     >
-      <Pressable accessibilityRole="button" onPress={closeScreen} hitSlop={12} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
+      <Tap onPress={closeScreen} hitSlop={12} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
         <T style={{ fontSize: 16, fontWeight: '600', color: colors.mute }}>닫기</T>
-      </Pressable>
+      </Tap>
       <View style={styles.center}>
         <T style={styles.title}>{withJosa(target.name, '은/는')}{'\n'}잠겨 있어요</T>
         <T style={styles.sub}>푸시업 {reps}개면 10분 열려요</T>

@@ -1,8 +1,8 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppTile, BigNum, Button, Chevron, Divider, ListRow, Muted, Num, Ring, Row, Screen, T } from '@/components/ui';
+import { AppTile, BigNum, Button, Chevron, Divider, ListRow, Muted, Num, Ring, Row, Screen, T, Tap } from '@/components/ui';
 import { appById, type AppId } from '@/core/apps';
 import { formatDuration, minutesOf } from '@/core/format';
 import { capFor, streakDays, todayReps } from '@/core/timebank';
@@ -114,11 +114,11 @@ function DemoApps() {
       {locked.map((id, i) => (
         <View key={id}>
           {i > 0 && <Divider />}
-          <Pressable accessibilityRole="button" onPress={() => onApp(id)} style={styles.appRow}>
+          <Tap onPress={() => onApp(id)} style={styles.appRow}>
             <AppTile appId={id} size={34} />
             <T style={{ flex: 1, fontSize: 16, fontWeight: '600' }}>{appById(id)?.name ?? id}</T>
             <Chevron />
-          </Pressable>
+          </Tap>
         </View>
       ))}
       <Muted style={{ fontSize: 12, marginTop: 12 }}>체험판이라 실제 앱은 잠기지 않아요.</Muted>

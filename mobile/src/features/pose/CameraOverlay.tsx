@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Image, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Linking, Platform, StyleSheet, View } from 'react-native';
 
-import { T } from '@/components/ui';
+import { T, Tap } from '@/components/ui';
 import type { Guide } from '@/core/guide';
 import type { ExerciseId } from '@/core/rates';
 import { colors } from '@/theme';
@@ -50,9 +50,9 @@ export function CameraOverlay({
     return (
       <View style={styles.cover}>
         <T style={styles.message}>{PROBLEM[problem]}</T>
-        <Pressable accessibilityRole="button" onPress={settings ? () => void Linking.openSettings() : onRetry} style={styles.action}>
+        <Tap onPress={settings ? () => void Linking.openSettings() : onRetry} style={styles.action}>
           <T style={{ fontSize: 15, fontWeight: '700' }}>{settings ? '설정 열기' : '다시 시도'}</T>
-        </Pressable>
+        </Tap>
       </View>
     );
   }

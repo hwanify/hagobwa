@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Linking, StyleSheet } from 'react-native';
+import {  AppState, Linking, StyleSheet  } from 'react-native';
 import * as ScreenTime from 'react-native-device-activity';
 import { DeviceActivitySelectionSheetView } from 'react-native-device-activity';
 import { create } from 'zustand';
