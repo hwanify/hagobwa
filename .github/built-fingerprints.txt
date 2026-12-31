@@ -1,0 +1,5 @@
+# iOS native fingerprints that have a TestFlight/App Store build (one per line).
+# The release workflow ships an OTA update instead of a new build when the current
+# fingerprint is listed here (or has an ios-built-<hash> tag, or a cache entry).
+# Builds 18-21 (1.0, live on the App Store since 2026-12-07):
+fb63bede04cacf780ab0742c7bbb25a74add50d9

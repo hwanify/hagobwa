@@ -142,6 +142,12 @@ jobs:
           fi
           # Only builds that went through this workflow count: an EAS build that was never
           # uploaded to TestFlight must not make us ship an OTA nobody's app can load.
+          # The cache entry is evicted after about a week unused. Lasting records: the list in
+          # .github/built-fingerprints.txt and an ios-built-<hash> tag pushed after each build.
+          if grep -qx "$HASH" ../.github/built-fingerprints.txt 2>/dev/null \
+             || git ls-remote --exit-code --tags origin "refs/tags/ios-built-$HASH" >/dev/null 2>&1; then
+            BUILT_HERE=true
+          fi
           if [ "$BUILT_HERE" = "true" ]; then
             echo "kind=update" >> "$GITHUB_OUTPUT"
             echo "A build with this fingerprint exists -> OTA update"
@@ -178,6 +184,8 @@ jobs:
     needs: release
     if: needs.release.outputs.kind == 'build'
     runs-on: macos-26
+    permissions:
+      contents: write
     timeout-minutes: 120
     defaults:
       run:
@@ -263,7 +271,10 @@ jobs:
           echo "애플 처리 후 TestFlight 앱에서 업데이트하세요." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remember this native code is built
-        run: echo "${{ needs.release.outputs.hash }}" > .built-marker
+        run: |
+          echo "${{ needs.release.outputs.hash }}" > .built-marker
+          TAG="ios-built-${{ needs.release.outputs.hash }}"
+          git tag -f "$TAG" && git push -f origin "refs/tags/$TAG" || echo "::warning::could not push $TAG"
 
       - uses: actions/cache/save@v4
         with:
