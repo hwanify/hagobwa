@@ -15,4 +15,5 @@ NODE_PATH=$(npm root -g) node tools/screenshots/shots.js look     # 모든 화�
 - 스토어 사진의 문구와 순서는 `shots.js`의 `FRAMES`에 있어요.
 - 잠근 앱 목록의 아이콘은 App Store에서 받아 와요(저장소에는 두지 않아요). 다른 앱으로 바꾸려면 `build.sh`의 앱 번호와 `fake-native.py`의 이름을 같이 바꿔요.
 - `look`, `store`, `site`는 같은 포트를 쓰니 한 번에 하나씩 돌려요.
+- 큰 글자 점검: `SHOTS_BIG=1 SHOTS_WORK=/tmp/hagobwa-big tools/screenshots/build.sh` 다음에 같은 `SHOTS_WORK`로 `shots.js look`을 돌리면, 아이폰 글자 크기를 가장 크게 했을 때의 모습으로 찍혀요. 작은 화면(`-small`)에서 줄이 넘치거나 버튼이 가려지는지 봐요.
 - Playwright와 Pretendard 글꼴이 깔려 있어야 해요.

@@ -55,9 +55,12 @@ export function Screen({
 
 type TProps = TextProps & { style?: StyleProp<TextStyle>; children: ReactNode };
 
-/** Follows the phone's text size up to 1.3×, so large settings stay readable without breaking a screen. */
+/**
+ * Follows the phone's text size up to 1.3×, so large settings stay readable without breaking a screen.
+ * A line breaks between words, never inside one (iOS otherwise splits Korean anywhere: "잠겨" / "요.").
+ */
 export function T({ style, ...rest }: TProps) {
-  return <Text maxFontSizeMultiplier={1.3} {...rest} style={[styles.text, style]} />;
+  return <Text maxFontSizeMultiplier={1.3} lineBreakStrategyIOS="hangul-word" {...rest} style={[styles.text, style]} />;
 }
 export function H1(p: TProps) {
   return <T {...p} style={[styles.h1, p.style]} />;
@@ -323,12 +326,15 @@ export function Divider() {
   return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.line }} />;
 }
 
+/** The browser's way to say the same as `lineBreakStrategyIOS`. */
+const KEEP_WORDS = Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as object) : null;
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   scrollContent: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24, flexGrow: 1 },
   footer: { paddingHorizontal: 24, paddingBottom: 16, paddingTop: 8 },
-  text: { color: colors.ink, fontFamily: font.family, fontSize: 15 },
+  text: { color: colors.ink, fontFamily: font.family, fontSize: 15, ...KEEP_WORDS },
   h1: { fontSize: 28, fontWeight: '800', letterSpacing: -0.8, lineHeight: 36 },
   h2: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
   muted: { color: colors.mute, fontSize: 15, lineHeight: 22 },

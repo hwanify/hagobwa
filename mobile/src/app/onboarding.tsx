@@ -55,9 +55,10 @@ export default function Onboarding() {
       </View>
 
       {denied ? (
-        <View>
-          <T style={styles.note}>스크린타임이 꺼져 있어 앱을 잠글 수 없어요.</T>
-          <Tap role="link" onPress={() => void Linking.openSettings()} hitSlop={8} style={{ marginTop: 6 }}>
+        // One line, so the way to Settings stays on screen on a small phone with large text.
+        <View style={styles.denied}>
+          <T style={styles.note}>스크린타임이 꺼져 있어요.</T>
+          <Tap role="link" onPress={() => void Linking.openSettings()} hitSlop={12}>
             <T style={[styles.note, { fontWeight: '700' }]}>설정 열기</T>
           </Tap>
         </View>
@@ -81,4 +82,5 @@ const styles = StyleSheet.create({
   artWrap: { flexGrow: 1, minHeight: 180, maxHeight: 420, marginVertical: 16, overflow: 'hidden' },
   art: { position: 'absolute', width: '100%', height: '100%' },
   note: { fontSize: 15, lineHeight: 22 },
+  denied: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 },
 });

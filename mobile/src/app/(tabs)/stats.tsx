@@ -157,7 +157,8 @@ export default function Stats() {
 
 const styles = StyleSheet.create({
   record: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 16 },
-  recordTime: { width: 48, fontSize: 15, fontWeight: '600', color: colors.mute },
+  // At least this wide so the times line up; wider when the phone's text is set large.
+  recordTime: { minWidth: 48, fontSize: 15, fontWeight: '600', color: colors.mute },
   dayHead: { fontSize: 13, fontWeight: '600' },
   dayLine: { justifyContent: 'space-between', marginTop: 24 },
 });

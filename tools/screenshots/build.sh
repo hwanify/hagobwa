@@ -8,6 +8,8 @@ mkdir -p "$APP" "$WORK/icons"
 find "$APP" -mindepth 1 -maxdepth 1 ! -name node_modules -exec rm -rf {} +
 tar -C "$REPO/mobile" --exclude=./node_modules --exclude=./.expo --exclude=./dist -cf - . | tar -C "$APP" -xf -
 python3 "$HERE/fake-native.py" "$APP"
+# SHOTS_BIG=1: as on a phone set to the largest text size (use a separate SHOTS_WORK).
+[ -z "$SHOTS_BIG" ] || python3 "$HERE/big-text.py" "$APP"
 (cd "$APP" && npx expo export -p web --output-dir "$WORK/web" > "$WORK/export.log" 2>&1) || { tail -20 "$WORK/export.log"; exit 1; }
 # Icons of the apps shown as "locked": fetched from the App Store, not kept in the repo.
 if [ ! -f "$WORK/icons/Netflix.jpg" ]; then
