@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Image, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { T } from '@/components/ui';
@@ -13,8 +14,14 @@ const OUTLINE = {
   squat: require('../../../assets/images/guide/squat-outline.png'),
 };
 
-/** Why the camera didn't start: turned off in Settings, or anything else. */
-export type CameraProblem = 'denied' | 'failed';
+/** Why counting can't start: camera off in Settings, the pose model didn't download, or anything else. */
+export type CameraProblem = 'denied' | 'offline' | 'failed';
+
+const PROBLEM: Record<CameraProblem, string> = {
+  denied: '카메라가 꺼져 있어요',
+  offline: '인터넷 연결을 확인해 주세요',
+  failed: '카메라를 켜지 못했어요',
+};
 
 /**
  * What sits on the camera picture: while it starts, when it can't, and one direction at a
@@ -42,21 +49,14 @@ export function CameraOverlay({
     const settings = problem === 'denied' && Platform.OS !== 'web';
     return (
       <View style={styles.cover}>
-        <T style={styles.message}>{problem === 'denied' ? '카메라가 꺼져 있어요' : '카메라를 켜지 못했어요'}</T>
+        <T style={styles.message}>{PROBLEM[problem]}</T>
         <Pressable accessibilityRole="button" onPress={settings ? () => void Linking.openSettings() : onRetry} style={styles.action}>
           <T style={{ fontSize: 15, fontWeight: '700' }}>{settings ? '설정 열기' : '다시 시도'}</T>
         </Pressable>
       </View>
     );
   }
-  if (status !== 'running') {
-    return (
-      <View style={styles.cover}>
-        <T style={styles.message}>카메라 켜는 중</T>
-        <T style={styles.sub}>영상은 저장하지 않아요</T>
-      </View>
-    );
-  }
+  if (status !== 'running') return <Starting />;
   return (
     <>
       {!counting && (
@@ -70,6 +70,21 @@ export function CameraOverlay({
         </View>
       )}
     </>
+  );
+}
+
+/** The first start downloads the pose model, which can take a while: say so once it does. */
+function Starting() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <View style={styles.cover}>
+      <T style={styles.message}>카메라 켜는 중</T>
+      <T style={styles.sub}>{slow ? '처음 한 번은 조금 걸려요' : '영상은 저장하지 않아요'}</T>
+    </View>
   );
 }
 

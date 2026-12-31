@@ -28,6 +28,8 @@ export interface AppBlocker {
   /** Short Korean explanation for the settings screen. */
   readonly description: string;
   requestAuthorization(): Promise<boolean>;
+  /** True when Screen Time access was turned off, so picked apps aren't being locked. */
+  accessOff(): Promise<boolean>;
   /** Whether the user already picked apps in the OS picker (always true when simulated). */
   hasSelection(): boolean;
   /** Seconds of usage the OS reported since `since` (0 when simulated). */
@@ -94,6 +96,7 @@ const simulated: AppBlocker = {
   async requestAuthorization() {
     return true;
   },
+  accessOff: async () => false,
   hasSelection: () => true,
   usedSecondsSince: () => 0,
   async apply() {
@@ -251,6 +254,16 @@ const screenTime: AppBlocker = {
       await ScreenTime.requestAuthorization('individual');
       const ok = ScreenTime.getAuthorizationStatus() === ScreenTime.AuthorizationStatus.approved;
       return ok;
+    } catch {
+      return false;
+    }
+  },
+
+  async accessOff() {
+    try {
+      // Right after launch iOS can report "not determined" for a moment: give it time to settle.
+      const status = await ScreenTime.pollAuthorizationStatus({ pollIntervalMs: 500, maxAttempts: 8 });
+      return status === ScreenTime.AuthorizationStatus.denied || status === ScreenTime.AuthorizationStatus.notDetermined;
     } catch {
       return false;
     }

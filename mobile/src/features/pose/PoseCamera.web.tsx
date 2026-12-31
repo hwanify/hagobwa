@@ -50,6 +50,7 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
     if (status === 'loading' || status === 'running') return;
     setStatus('loading');
     let stream: MediaStream | null = null;
+    let loadingModel = false;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -61,6 +62,7 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
       video.srcObject = stream;
       await video.play();
 
+      loadingModel = true;
       const vision = await import('@mediapipe/tasks-vision');
       const fileset = await vision.FilesetResolver.forVisionTasks(WASM_BASE);
       const make = (delegate: 'GPU' | 'CPU') =>
@@ -121,7 +123,7 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
       stream?.getTracks().forEach((t) => t.stop());
       setStatus('error');
       const name = err instanceof DOMException ? err.name : '';
-      setProblem(name === 'NotAllowedError' ? 'denied' : 'failed');
+      setProblem(name === 'NotAllowedError' ? 'denied' : loadingModel ? 'offline' : 'failed');
     }
   }
 

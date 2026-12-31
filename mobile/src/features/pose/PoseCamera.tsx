@@ -44,6 +44,8 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
   // Setup directions on the camera until counting runs.
   const [guide, setGuide] = useState<Guide | null>(null);
   const [counting, setCounting] = useState(false);
+  // A new number loads the page afresh: a failed download or a crashed page doesn't recover by itself.
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     onRepRef.current = onRep;
@@ -74,7 +76,11 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
     setReadyRef.current = false;
     inject('window.hagoSetReady && window.hagoSetReady(false)');
     setStatus('loading');
-    if (readyRef.current) inject('window.hagoStart()');
+    if (status === 'error' && problem !== 'denied') {
+      readyRef.current = false;
+      pendingStartRef.current = true;
+      setPage((n) => n + 1);
+    } else if (readyRef.current) inject('window.hagoStart()');
     else pendingStartRef.current = true;
   };
 
@@ -108,7 +114,7 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
         return;
       case 'error':
         setStatus('error');
-        setProblem(msg.name === 'NotAllowedError' ? 'denied' : 'failed');
+        setProblem(msg.name === 'NotAllowedError' ? 'denied' : msg.name === 'ModelLoad' ? 'offline' : 'failed');
         return;
       case 'lm': {
         // Counting waits for the start position (plank / standing), see RepCounter.
@@ -138,10 +144,15 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
   return (
     <View style={styles.web}>
       <CameraWebView
+        key={page}
         ref={webRef}
         source={{ html: POSE_HTML, baseUrl: 'https://hagobwa.app/' }}
         originWhitelist={['*']}
         onMessage={onMessage}
+        onContentProcessDidTerminate={() => {
+          setProblem('failed');
+          setStatus('error');
+        }}
         javaScriptEnabled
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}

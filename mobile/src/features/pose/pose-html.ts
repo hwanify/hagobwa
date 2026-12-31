@@ -165,7 +165,7 @@ export const POSE_HTML = `<!doctype html>
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
       v.srcObject = stream;
       await v.play();
-      await loadModel();
+      await loadModel().catch((e) => { throw Object.assign(new Error(String((e && e.message) || e)), { name: 'ModelLoad' }); });
       running = true;
       post({ t: 'status', s: 'running' });
       loop();

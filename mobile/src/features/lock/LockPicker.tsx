@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, StyleSheet } from 'react-native';
+import { AppState, Linking, StyleSheet } from 'react-native';
 import * as ScreenTime from 'react-native-device-activity';
 import { DeviceActivitySelectionSheetView } from 'react-native-device-activity';
 import { create } from 'zustand';
@@ -22,8 +22,31 @@ export function selectionChanged(): void {
 
 // Another app (Settings > Screen Time) can change things while we're in the background.
 AppState.addEventListener('change', (st) => {
-  if (st === 'active') useSelectionRev.setState((s) => ({ rev: s.rev + 1 }));
+  if (st !== 'active') return;
+  useSelectionRev.setState((s) => ({ rev: s.rev + 1 }));
+  void checkAccess();
 });
+
+/** Whether Screen Time access is off while the app is open; checked again on every return. */
+const useAccess = create<{ off: boolean }>(() => ({ off: false }));
+
+async function checkAccess(): Promise<void> {
+  const off = await blocker.accessOff();
+  if (off !== useAccess.getState().off) useAccess.setState({ off });
+}
+
+/** True when the picked apps aren't being locked because Screen Time access is off. */
+export function useAccessOff(): boolean {
+  useEffect(() => void checkAccess(), []);
+  return useAccess((s) => s.off);
+}
+
+/** Ask for access again; where iOS won't ask, open Settings. Locks resume once it's back. */
+export async function turnAccessOn(): Promise<void> {
+  if (await blocker.requestAuthorization()) selectionChanged();
+  else void Linking.openSettings();
+  void checkAccess();
+}
 
 function readItems(): PickedItem[] {
   if (blocker.kind !== 'ios-screentime') return [];
@@ -109,6 +132,7 @@ export function useLockPicker() {
 
   const open = useCallback(async () => {
     const ok = await blocker.requestAuthorization();
+    void checkAccess();
     if (!ok) return false;
     pending.current = undefined;
     let initial: string | null = null;

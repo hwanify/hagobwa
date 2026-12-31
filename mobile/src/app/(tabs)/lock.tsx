@@ -6,7 +6,7 @@ import { LOCKABLE_APPS, type AppId } from '@/core/apps';
 import { formatDuration } from '@/core/format';
 import { EmergencyUnlock } from '@/features/lock/EmergencyUnlock';
 import { LockedAppList } from '@/features/lock/LockedAppList';
-import { useLockPicker } from '@/features/lock/LockPicker';
+import { turnAccessOn, useAccessOff, useLockPicker } from '@/features/lock/LockPicker';
 import { blocker } from '@/platform/blocker';
 import { useAppStore } from '@/store/app-store';
 import { colors } from '@/theme';
@@ -20,6 +20,7 @@ export default function Lock() {
   const update = useAppStore((s) => s.updateSettings);
   const count = native ? picker.count : lockedApps.length;
   const open = balance >= 60;
+  const off = useAccessOff() && count > 0;
 
   const toggle = (id: AppId) =>
     update({ lockedApps: lockedApps.includes(id) ? lockedApps.filter((x) => x !== id) : [...lockedApps, id] });
@@ -27,6 +28,9 @@ export default function Lock() {
   const footer =
     native && count === 0 ? (
       <Button label="잠글 앱 고르기" onPress={() => void picker.open()} disabled={picker.saving} />
+    ) : off ? (
+      // Leads to iOS's permission prompt, so the label stays neutral (App Review 5.1.1(iv)).
+      <Button label="계속" onPress={() => void turnAccessOn()} />
     ) : !open && count > 0 ? (
       <>
         <Button label="운동하기" onPress={() => router.push('/workout')} />
@@ -45,7 +49,13 @@ export default function Lock() {
         )}
       </Row>
       <Muted style={styles.state}>
-        {count === 0 ? '아직 없어요' : open ? `${formatDuration(balance)} 동안 열려 있어요` : '지금은 잠겨 있어요'}
+        {count === 0
+          ? '아직 없어요'
+          : off
+            ? '스크린타임이 꺼져 있어 잠기지 않아요'
+            : open
+              ? `${formatDuration(Math.floor(balance / 60) * 60)} 쓸 수 있어요`
+              : '지금은 잠겨 있어요'}
       </Muted>
 
       {native ? (

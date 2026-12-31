@@ -8,7 +8,7 @@ import { formatDuration, minutesOf } from '@/core/format';
 import { capFor, streakDays, todayReps } from '@/core/timebank';
 import { takeCharge } from '@/features/charge/chargeAnim';
 import { EmergencyUnlock } from '@/features/lock/EmergencyUnlock';
-import { useLockPicker } from '@/features/lock/LockPicker';
+import { useAccessOff, useLockPicker } from '@/features/lock/LockPicker';
 import { blocker } from '@/platform/blocker';
 import { useAppStore, useNow } from '@/store/app-store';
 import { colors } from '@/theme';
@@ -52,6 +52,8 @@ export default function Home() {
   const picked = useLockPicker().count;
   const demoLocked = useAppStore((s) => s.lockedApps).length;
   const count = native ? picked : demoLocked;
+  // Picked apps that Screen Time isn't locking: don't claim they are.
+  const off = useAccessOff() && count > 0;
 
   return (
     <Screen edges={['top']} footer={<Button label="운동하기" onPress={() => router.push('/workout')} />}>
@@ -68,33 +70,33 @@ export default function Home() {
           {fill ? (
             <Num style={[styles.caption, { color: colors.red }]}>+{formatDuration(fill.addedSec)}</Num>
           ) : (
-            <Muted style={styles.caption}>{balance >= 60 ? '남았어요' : count > 0 ? '잠겨 있어요' : '모은 시간'}</Muted>
+            <Muted style={styles.caption}>{count === 0 || off ? '모은 시간' : balance >= 60 ? '쓸 수 있어요' : '잠겨 있어요'}</Muted>
           )}
         </Ring>
         {/* Always takes its line, so the ring doesn't move after the day's first set. */}
         <Muted style={styles.today}>{reps > 0 ? `오늘 ${reps}회` : ' '}</Muted>
       </View>
 
-      {native ? <PickedApps count={count} locked={balance < 60} /> : <DemoApps />}
+      {native ? <PickedApps count={count} off={off} locked={balance < 60} /> : <DemoApps />}
     </Screen>
   );
 }
 
 /** iOS: one line to the 잠금 tab, where the apps are listed and edited. */
-function PickedApps({ count, locked }: { count: number; locked: boolean }) {
+function PickedApps({ count, off, locked }: { count: number; off: boolean; locked: boolean }) {
   return (
     <View style={styles.apps}>
       <ListRow
-        label={count > 0 ? '잠근 앱' : '잠글 앱 고르기'}
+        label={off ? '스크린타임이 꺼져 있어요' : count > 0 ? '잠근 앱' : '잠글 앱 고르기'}
         right={
           <Row style={{ gap: 6 }}>
-            {count > 0 && <Num style={{ fontSize: 16, color: colors.mute }}>{count}</Num>}
+            {count > 0 && !off && <Num style={{ fontSize: 16, color: colors.mute }}>{count}</Num>}
             <Chevron />
           </Row>
         }
         onPress={() => router.navigate('/lock')}
       />
-      {locked && count > 0 && <EmergencyUnlock />}
+      {locked && count > 0 && !off && <EmergencyUnlock />}
     </View>
   );
 }
