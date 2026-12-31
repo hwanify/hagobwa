@@ -68,7 +68,8 @@ export default function Home() {
         <T style={styles.logo}>
           하고봐<T style={[styles.logo, { color: colors.red }]}>.</T>
         </T>
-        {streak > 0 && <Num style={{ fontSize: 15 }}>{streak}일 연속</Num>}
+        {/* One day is not yet a streak. */}
+        {streak > 1 && <Num style={{ fontSize: 15 }}>{streak}일 연속</Num>}
       </Row>
 
       <View style={styles.center}>

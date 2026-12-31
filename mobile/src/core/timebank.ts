@@ -12,6 +12,7 @@ export interface WorkoutRecord {
   at: number;
   exercise: ExerciseId;
   reps: number;
+  /** What went into the bank: less than the reps were worth when the bank was nearly full. (Older records hold the worth.) */
   earnedSec: number;
 }
 
@@ -62,7 +63,7 @@ export function creditWorkout(
     at: input.now,
     exercise: input.exercise,
     reps,
-    earnedSec: raw,
+    earnedSec,
   };
   const cutoff = addDays(startOfDay(input.now), -HISTORY_DAYS);
   const workouts = [...state.workouts.filter((w) => w.at >= cutoff), record];

@@ -75,6 +75,8 @@ describe('timebank', () => {
     const r2 = creditWorkout(r1.state, { exercise: 'pushup', reps: 200, difficulty: 'normal', now: T0, capSec: CAP });
     expect(r2.state.balanceSec).toBe(CAP);
     expect(r2.earnedSec).toBe(CAP - 600);
+    // The record keeps what was really added, so the history adds up to the bank.
+    expect(r2.record.earnedSec).toBe(CAP - 600);
     expect(todayReps(r2.state, T0)).toBe(210);
   });
 

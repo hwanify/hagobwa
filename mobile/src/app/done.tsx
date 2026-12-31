@@ -6,7 +6,7 @@ import { Share, StyleSheet, View } from 'react-native';
 import { Button, Muted, Row, Screen, T, Tap } from '@/components/ui';
 import { appById } from '@/core/apps';
 import { formatDuration } from '@/core/format';
-import { EXERCISE_LABEL } from '@/core/rates';
+import { earnedSeconds, EXERCISE_LABEL } from '@/core/rates';
 import { streakDays, todayReps } from '@/core/timebank';
 import { noteCharge } from '@/features/charge/chargeAnim';
 import { closeScreen, goHome } from '@/navigation';
@@ -31,6 +31,7 @@ export default function Done() {
   const p = useLocalSearchParams<{ id?: string; fresh?: string; back?: string; added?: string; first?: string }>();
   const fresh = p.fresh === '1';
   const bank = useAppStore((s) => s.bank);
+  const difficulty = useAppStore((s) => s.difficulty);
   const openApp = useAppStore((s) => s.openApp);
   const record = bank.workouts.find((w) => w.id === p.id);
   const backApp = fresh && p.back ? appById(p.back) : undefined;
@@ -56,10 +57,9 @@ export default function Done() {
     );
   }
 
-  const added = p.added !== undefined ? Number(p.added) : record.earnedSec;
-  const capped = fresh && added < record.earnedSec;
   // What really went into the bank: less than the reps were worth when the bank was nearly full.
-  const gained = capped ? added : record.earnedSec;
+  const gained = fresh && p.added !== undefined ? Number(p.added) : record.earnedSec;
+  const capped = fresh && gained < earnedSeconds(record.exercise, record.reps, difficulty);
   // The streak as it stood on the day of this workout, so an old record never shows "0일".
   const streak = streakDays(bank, record.at);
   const dayReps = todayReps(bank, record.at);
