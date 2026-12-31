@@ -35,15 +35,13 @@ h1, h2, p { margin: 0; }
 }
 .note { font-size: 14px; color: var(--mute); margin-top: 12px; }
 
-/* Three screens, in order. On a phone they slide sideways, with the next one peeking in. */
-.how {
-  list-style: none; margin: 0 -24px; padding: 0 24px 8px;
+/* The app's screens, with no captions: they say it themselves. On a phone they slide sideways, with the next one peeking in. */
+.shots {
+  margin: 0 -24px; padding: 0 24px 8px;
   display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 24px; scrollbar-width: none;
 }
-.how::-webkit-scrollbar { display: none; }
-.how li { flex: none; width: min(68vw, 264px); scroll-snap-align: start; }
-.how h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 12px; }
-.how img { width: 100%; border: 1px solid var(--line); border-radius: 30px; }
+.shots::-webkit-scrollbar { display: none; }
+.shots img { flex: none; width: min(68vw, 264px); scroll-snap-align: start; border: 1px solid var(--line); border-radius: 30px; }
 
 .facts { padding: 56px 0 24px; font-size: 16px; }
 .facts p + p { margin-top: 6px; }
@@ -54,8 +52,8 @@ footer a { text-decoration: none; }
 @media (min-width: 760px) {
   .hero { padding: 56px 0 72px; }
   .btn { display: inline-block; }
-  .how { margin: 0; padding: 0; gap: 40px; overflow: visible; }
-  .how li { flex: 1; width: auto; max-width: 280px; }
+  .shots { margin: 0; padding: 0; gap: 40px; overflow: visible; }
+  .shots img { flex: 1; min-width: 0; max-width: 280px; }
 }
 
 /* Policy page */

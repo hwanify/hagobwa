@@ -56,7 +56,7 @@ export default function Onboarding() {
 
       {denied ? (
         <View>
-          <T style={styles.note}>스크린타임 접근이 꺼져 있으면 앱을 잠글 수 없어요.</T>
+          <T style={styles.note}>스크린타임이 꺼져 있어 앱을 잠글 수 없어요.</T>
           <Tap role="link" onPress={() => void Linking.openSettings()} hitSlop={8} style={{ marginTop: 6 }}>
             <T style={[styles.note, { fontWeight: '700' }]}>설정 열기</T>
           </Tap>

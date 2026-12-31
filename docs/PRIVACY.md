@@ -12,7 +12,7 @@
 ## 2. 스크린타임(앱 잠금)
 - 사용자가 고른 앱을 잠그기 위해 Apple의 스크린타임(Family Controls) 기능을 사용합니다.
 - 어떤 앱을 골랐는지는 Apple이 암호화된 형태로만 알려 주며, 앱은 그 앱의 이름이나 사용 내역을 읽거나 외부로 보낼 수 없습니다.
-- 잠근 앱의 사용 시간(분 단위)은 기기 안에서 잔고 계산에만 쓰입니다.
+- 잠근 앱의 사용 시간(분 단위)은 기기 안에서 남은 시간을 계산하는 데만 쓰입니다.
 
 ## 3. 기기에 저장되는 정보
 - 운동 기록, 충전한 시간, 설정은 기기 안에만 저장됩니다.
@@ -21,7 +21,7 @@
 ## 4. 외부 서비스
 앱은 개인정보를 보내지 않지만, 동작을 위해 아래 서버에 접속합니다. 이때 각 서비스가 일반적인 접속 기록(IP 주소 등)을 남길 수 있습니다.
 - **Expo (EAS Update)**: 앱 업데이트 확인 및 다운로드
-- **Google / jsDelivr**: 운동 인식에 필요한 인식 모델 파일 다운로드
+- **Google / jsDelivr**: 운동 인식에 필요한 모델 파일 다운로드
 
 ## 5. 광고·분석
 앱에는 광고, 분석 도구, 추적 기능이 없습니다.
@@ -45,8 +45,8 @@ Effective November 20, 2026.
 Hagobwa does not collect personal data.
 
 - **Camera**: used only to count push-ups and squats. Video is analyzed on the device and is never stored or sent anywhere.
-- **Screen Time**: used to lock the apps you choose. Apple only gives the app opaque tokens; the app cannot read which apps they are or send usage anywhere. Usage minutes are used on the device to update your balance.
-- **On-device data**: workouts, balance and settings stay on your device. Delete them in Settings → Reset data, or by deleting the app.
+- **Screen Time**: used to lock the apps you choose. Apple only gives the app opaque tokens; the app cannot read which apps they are or send usage anywhere. Usage minutes are used on the device to work out your remaining time.
+- **On-device data**: workouts, earned time and settings stay on your device. Delete them in Settings → Reset data, or by deleting the app.
 - **Third-party servers**: the app downloads updates from Expo (EAS Update) and the pose-detection model from Google / jsDelivr; these services may log standard connection data such as IP addresses.
 - **No ads, analytics or tracking.**
 - **Contact**: hwanify@gmail.com
