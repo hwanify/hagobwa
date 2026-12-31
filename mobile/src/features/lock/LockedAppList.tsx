@@ -1,75 +1,40 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Divider, Row, T, Tap } from '@/components/ui';
-import { colors } from '@/theme';
+import { Divider, T } from '@/components/ui';
 
 import { PickedItemLabel, type PickedItem } from '../../../modules/locked-apps';
-import { removePicked, usePickedItems } from './LockPicker';
+import { usePickedItems } from './LockPicker';
 
 const KIND_LABEL: Record<PickedItem['kind'], string> = { app: '앱', category: '카테고리', web: '웹사이트' };
 
 /**
- * The apps picked in Apple's picker, each with its real icon and name (drawn by iOS),
- * and an ✕ to stop locking it. Shared state: home and settings always show the same list.
+ * The apps picked in Apple's picker, each with its real icon and name (drawn by iOS).
+ * Changing the list happens in the picker itself ("편집"), which opens with these checked.
  */
 export function LockedAppList() {
   const items = usePickedItems();
-  const [confirm, setConfirm] = useState<string | null>(null);
 
   if (items.length === 0) return null;
 
   return (
     <View>
-      {items.map((item, i) => {
-        const asking = confirm === item.token;
-        return (
-          <View key={item.token}>
-            {i > 0 && <Divider />}
-            <Row style={styles.row}>
-              <View style={{ flex: 1, opacity: asking ? 0.45 : 1 }}>
-                {PickedItemLabel ? (
-                  <PickedItemLabel item={item.token} style={styles.label} />
-                ) : (
-                  <T style={{ fontWeight: '600' }}>{KIND_LABEL[item.kind]}</T>
-                )}
-              </View>
-              {asking ? (
-                <Row style={{ gap: 16 }}>
-                  <Tap onPress={() => setConfirm(null)} hitSlop={10}>
-                    <T style={{ color: colors.mute, fontWeight: '600' }}>취소</T>
-                  </Tap>
-                  <Tap
-                    onPress={() => {
-                      setConfirm(null);
-                      removePicked(item);
-                    }}
-                    hitSlop={10}
-                  >
-                    <T style={{ color: colors.red, fontWeight: '700' }}>빼기</T>
-                  </Tap>
-                </Row>
-              ) : (
-                <Tap
-                  label="잠글 앱에서 빼기"
-                  onPress={() => setConfirm(item.token)}
-                  hitSlop={12}
-                  style={styles.remove}
-                >
-                  <Ionicons name="close" size={18} color="#B4B7BC" />
-                </Tap>
-              )}
-            </Row>
+      {items.map((item, i) => (
+        <View key={item.token}>
+          {i > 0 && <Divider />}
+          <View style={styles.row}>
+            {PickedItemLabel ? (
+              <PickedItemLabel item={item.token} style={styles.label} />
+            ) : (
+              <T style={{ fontWeight: '600' }}>{KIND_LABEL[item.kind]}</T>
+            )}
           </View>
-        );
-      })}
+        </View>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 12, paddingVertical: 6, minHeight: 54 },
+  row: { paddingVertical: 6, minHeight: 54, justifyContent: 'center' },
   label: { height: 44, width: '100%' },
-  remove: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
 });

@@ -5,7 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, H1, ListRow, Muted, Row, Screen, Segmented, T, Toggle } from '@/components/ui';
+import { Button, H1, ListRow, Muted, Screen, Segmented, T, Toggle } from '@/components/ui';
 import { DIFFICULTIES, rateLabel } from '@/core/rates';
 import { clearPicked } from '@/features/lock/LockPicker';
 import { ask } from '@/platform/ask';
@@ -75,13 +75,11 @@ export default function Settings() {
       <T style={styles.label}>최대 충전 시간</T>
       <Segmented options={HOURS} value={String(s.goalHours)} onChange={(h) => s.updateSettings({ goalHours: Number(h) })} />
 
-      <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <T style={styles.label}>난이도</T>
-        <Muted style={{ fontSize: 13 }}>
-          푸시업 {rateLabel('pushup', s.difficulty)} · 스쿼트 {rateLabel('squat', s.difficulty)}
-        </Muted>
-      </Row>
+      <T style={styles.label}>난이도</T>
       <Segmented options={DIFFICULTIES} value={s.difficulty} onChange={(d) => s.updateSettings({ difficulty: d })} />
+      <Muted style={styles.hint}>
+        푸시업 {rateLabel('pushup', s.difficulty)} · 스쿼트 {rateLabel('squat', s.difficulty)}
+      </Muted>
 
       <View style={{ marginTop: 24 }}>
         <ListRow
@@ -111,5 +109,6 @@ export default function Settings() {
 
 const styles = StyleSheet.create({
   label: { fontSize: 16, fontWeight: '600', marginTop: 28, marginBottom: 10 },
+  hint: { fontSize: 13, marginTop: 8 },
   version: { fontSize: 13, marginTop: 16, marginBottom: 8 },
 });

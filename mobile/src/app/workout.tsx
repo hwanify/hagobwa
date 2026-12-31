@@ -133,7 +133,7 @@ export default function Workout() {
         <PoseCamera exercise={exercise} onRep={addRep} onStatus={setCamera} top={top + CONTROL} />
         <Row style={[styles.controls, { top }]}>
           <Tap label="닫기" onPress={close} hitSlop={6} style={styles.round}>
-            <Ionicons name="close" size={24} color={colors.white} />
+            <Ionicons name="close-outline" size={28} color={colors.white} />
           </Tap>
           <Segmented options={EXERCISES} value={exercise} onChange={switchExercise} onVideo />
           <Tap label="폰 놓는 법" onPress={() => setGuideOpen(true)} hitSlop={6} style={styles.round}>

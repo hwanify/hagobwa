@@ -43,8 +43,9 @@ sub('src/features/lock/LockPicker.tsx', [
 ])
 sub('src/features/lock/LockedAppList.tsx', [(
     "<T style={{ fontWeight: '600' }}>{KIND_LABEL[item.kind]}</T>",
-    "<Row style={{ gap: 12 }}><img src={'/icons/' + item.token + '.jpg'} style={{ width: 32, height: 32, borderRadius: 7, "
-    "outline: '0.5px solid rgba(0,0,0,0.12)', outlineOffset: -0.5 }} /><T style={{ fontSize: 17 }}>{item.token}</T></Row>",
+    "<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><img src={'/icons/' + item.token + '.jpg'} "
+    "style={{ width: 32, height: 32, borderRadius: 7, outline: '0.5px solid rgba(0,0,0,0.12)', outlineOffset: -0.5 }} />"
+    "<T style={{ fontSize: 17 }}>{item.token}</T></View>",
 )])
 open(f'{root}/src/features/pose/PoseCamera.web.tsx', 'w').write('''
 import { useEffect } from 'react';

@@ -96,20 +96,6 @@ export function clearPicked(): void {
   useSelectionRev.setState((s) => ({ rev: s.rev + 1 }));
 }
 
-/** Remove one picked app/category/site from the selection. */
-export function removePicked(item: PickedItem): void {
-  try {
-    ScreenTime.difference(
-      { activitySelectionId: SELECTION_ID },
-      { activitySelectionToken: item.token },
-      { persistAsActivitySelectionId: SELECTION_ID },
-    );
-  } catch {
-    // Leave it as is; the list re-reads and still shows the item.
-  }
-  selectionChanged();
-}
-
 /**
  * Apple's app picker (iOS Screen Time). It opens with the current selection already ticked,
  * so "edit" adds or removes without losing what was there. Needs authorization first.
