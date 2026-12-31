@@ -35,7 +35,8 @@ export function Screen({
   footer?: ReactNode;
 }) {
   const inner = scroll ? (
-    <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+    // A screen whose content fits stays still; only one that is longer than the screen scrolls (and bounces).
+    <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" alwaysBounceVertical={false}>
       {children}
     </ScrollView>
   ) : (
