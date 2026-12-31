@@ -1,11 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Mono, Muted, Row, Screen, Segmented, T } from '@/components/ui';
+import { Button, Row, Segmented, T } from '@/components/ui';
 import { formatDuration } from '@/core/format';
+import { withJosa } from '@/core/josa';
 import { earnedSeconds, EXERCISES, type ExerciseId } from '@/core/rates';
 import PoseCamera from '@/features/pose/PoseCamera';
 import SetupGuide from '@/features/pose/SetupGuide';
@@ -15,7 +18,7 @@ import { preloadCounts, releaseCounts, sayCount, tapFeedback } from '@/platform/
 import { ask } from '@/platform/ask';
 import { useHoldUpdates } from '@/platform/updates';
 import { useAppStore } from '@/store/app-store';
-import { colors } from '@/theme';
+import { colors, MAX_WIDTH } from '@/theme';
 
 export default function Workout() {
   const params = useLocalSearchParams<{ back?: string; first?: string }>();
@@ -30,7 +33,9 @@ export default function Workout() {
 
   const [exercise, setExercise] = useState<ExerciseId>('pushup');
   const [count, setCount] = useState(0);
-  const [pulse, setPulse] = useState(0);
+  const insets = useSafeAreaInsets();
+  // Each rep nudges the number once.
+  const [scale] = useState(() => new Animated.Value(1));
   const [camera, setCamera] = useState<CameraStatus>('idle');
   // First time with each exercise: where the phone goes and how to start. "?" shows it again.
   const [guideOpen, setGuideOpen] = useState(() => !guideSeen.includes('pushup'));
@@ -58,10 +63,11 @@ export default function Workout() {
     const n = countRef.current + 1;
     countRef.current = n;
     setCount(n);
-    setPulse((p) => p + 1);
+    scale.setValue(1.12);
+    Animated.timing(scale, { toValue: 1, duration: 180, useNativeDriver: true }).start();
     tapFeedback();
     if (live.current.sound) sayCount(n);
-  }, []);
+  }, [scale]);
 
   const finish = useCallback(() => {
     const reps = countRef.current;
@@ -91,7 +97,7 @@ export default function Workout() {
   const close = () => {
     if (count === 0) return leave();
     if (gainPreview > 0) {
-      ask(`${count}회 했어요`, `충전하면 +${formatDuration(gainPreview)}이 쌓여요.`, [
+      ask(`${count}회 했어요`, `나가기 전에 ${withJosa(formatDuration(gainPreview), '을/를')} 충전할 수 있어요.`, [
         { text: '계속하기', style: 'cancel' },
         { text: '그냥 나가기', style: 'destructive', onPress: leave },
         { text: '충전하고 나가기', onPress: finish },
@@ -112,83 +118,59 @@ export default function Workout() {
       if (!useAppStore.getState().guideSeen.includes(e)) setGuideOpen(true);
     };
     if (count === 0) return go();
-    ask('종목을 바꿀까요?', `지금까지 한 ${count}회는 사라져요.${gainPreview > 0 ? ' 먼저 충전하기를 누르면 저장돼요.' : ''}`, [
+    ask('종목을 바꿀까요?', `지금까지 한 ${count}회는 사라져요.`, [
       { text: '취소', style: 'cancel' },
       { text: '바꾸기', style: 'destructive', onPress: go },
     ]);
   };
 
+  const top = insets.top + 8;
+
   return (
-    <Screen
-      scroll={false}
-      footer={
+    <View style={styles.page}>
+      <StatusBar style="light" />
+      <View style={{ flex: 1 }}>
+        <PoseCamera exercise={exercise} onRep={addRep} onStatus={setCamera} top={top + CONTROL} />
+        <Row style={[styles.controls, { top }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={close} hitSlop={6} style={styles.round}>
+            <Ionicons name="close" size={24} color={colors.white} />
+          </Pressable>
+          <Segmented options={EXERCISES} value={exercise} onChange={switchExercise} onVideo />
+          <Pressable accessibilityRole="button" accessibilityLabel="폰 놓는 법" onPress={() => setGuideOpen(true)} hitSlop={6} style={styles.round}>
+            <Ionicons name="help" size={22} color={colors.white} />
+          </Pressable>
+        </Row>
+      </View>
+
+      <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        <Animated.View accessible accessibilityLabel={`${count}회`} style={{ transform: [{ scale }] }}>
+          <T maxFontSizeMultiplier={1} style={styles.count}>{count}</T>
+        </Animated.View>
         <Row style={{ gap: 8 }}>
           {/* Tapping is only for when the camera can't be used; otherwise the camera counts. */}
-          {camera === 'error' && (
-            <Button
-              variant="quiet"
-              style={{ flex: 1 }}
-              label="탭으로 1회"
-              icon={<Ionicons name="hand-left-outline" size={18} color={colors.ink} />}
-              onPress={addRep}
-            />
-          )}
+          {camera === 'error' && <Button variant="paper" style={{ flex: 1 }} label="1회 더하기" onPress={addRep} />}
           <Button
-            style={{ flex: 1.2 }}
-            label={count > 0 && gainPreview === 0 ? '조금만 더' : '충전하기'}
+            style={{ flex: 1 }}
+            onDark
+            label={gainPreview > 0 ? `${formatDuration(gainPreview)} 충전하기` : '충전하기'}
             onPress={finish}
             disabled={gainPreview === 0}
           />
         </Row>
-      }
-    >
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={close} style={styles.iconBtn}>
-          <Ionicons name="close" size={22} color={colors.ink} />
-        </Pressable>
-        <Segmented
-          options={EXERCISES}
-          value={exercise}
-          onChange={switchExercise}
-        />
-        <Pressable accessibilityRole="button" accessibilityLabel="자세 안내" onPress={() => setGuideOpen(true)} style={styles.iconBtn}>
-          <Ionicons name="help" size={20} color={colors.ink} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={sound ? '소리 끄기' : '소리 켜기'}
-          onPress={() => update({ sound: !sound })}
-          style={styles.iconBtn}
-        >
-          <Ionicons name={sound ? 'volume-high' : 'volume-mute'} size={20} color={sound ? colors.ink : colors.mute} />
-        </Pressable>
-      </Row>
-
-      {first && (
-        <T style={styles.firstNote}>첫 충전이에요. 하고 싶은 만큼 하고 충전하기를 누르세요.</T>
-      )}
-
-      {/* The camera takes whatever height is left, so everything fits on one screen. */}
-      <View style={{ flex: 1, marginTop: 12 }}>
-        <PoseCamera exercise={exercise} onRep={addRep} onStatus={setCamera} autoStart fill />
       </View>
-
-      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 12 }}>
-        <Mono key={pulse} style={{ fontSize: 56, lineHeight: 62, letterSpacing: -2 }}>
-          {count}
-          <T style={{ fontSize: 22, fontWeight: '700', color: colors.mute }}>회</T>
-        </Mono>
-        <View style={{ alignItems: 'flex-end', paddingBottom: 6 }}>
-          <Muted style={{ fontSize: 13 }}>충전 예정</Muted>
-          <T style={{ fontSize: 18, fontWeight: '800', color: colors.red }}>+{formatDuration(gainPreview)}</T>
-        </View>
-      </Row>
       <SetupGuide exercise={exercise} visible={guideOpen} onClose={closeGuide} />
-    </Screen>
+    </View>
   );
 }
 
+/** Height of the round buttons over the camera. */
+const CONTROL = 42;
+
 const styles = StyleSheet.create({
-  iconBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.ground, alignItems: 'center', justifyContent: 'center' },
-  firstNote: { marginTop: 14, fontWeight: '700', color: colors.red },
+  page: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', backgroundColor: colors.ink },
+  controls: { position: 'absolute', left: 16, right: 16, justifyContent: 'space-between' },
+  round: { width: CONTROL, height: CONTROL, borderRadius: CONTROL / 2, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  panel: { paddingHorizontal: 20, paddingTop: 8 },
+  // Big enough to read from the floor.
+  count: { color: colors.white, fontSize: 120, lineHeight: 132, fontWeight: '800', letterSpacing: -5, textAlign: 'center' },
 });

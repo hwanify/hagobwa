@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { AppTile, Button, Mono, ProgressBar, Row, Screen, T } from '@/components/ui';
+import { Button, Num, Screen, T } from '@/components/ui';
 import { appById } from '@/core/apps';
 import { formatClock } from '@/core/format';
 import { goHome } from '@/navigation';
@@ -47,36 +47,21 @@ export default function Session() {
 
   return (
     <Screen bg={colors.ink} scroll={false} footer={<Button variant="paper" label="그만 보기" onPress={stop} />}>
-      <Row style={{ gap: 12, marginTop: 8 }}>
-        <AppTile appId={target.id} size={36} />
-        <T style={{ color: colors.paper, fontSize: 16, fontWeight: '700' }}>{target.name} 보는 중</T>
-      </Row>
-      <View style={styles.grid}>
-        {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={styles.tile} />
-        ))}
-      </View>
-      <View style={styles.panel}>
-        <T style={{ color: 'rgba(247,247,243,0.6)', fontSize: 12 }}>남은 시간</T>
-        <Mono style={{ color: colors.paper, fontSize: 48, letterSpacing: -1 }}>{formatClock(balance)}</Mono>
-        <View style={{ marginTop: 12 }}>
-          <ProgressBar ratio={balance / 1800} track="rgba(255,255,255,0.1)" height={6} />
-        </View>
-        <T style={{ color: 'rgba(247,247,243,0.5)', fontSize: 11, marginTop: 8, lineHeight: 16 }}>
-          {Platform.OS === 'web'
-            ? '체험판 화면이에요. 실제 앱에서는 이 시간 동안 원래 앱이 열리고, 0이 되면 다시 잠겨요.'
-            : '0이 되면 다시 잠겨요.'}
+      <View style={styles.center}>
+        <T style={styles.app}>{target.name} 보는 중</T>
+        <Num style={styles.clock}>{formatClock(balance)}</Num>
+        <T style={styles.note}>
+          {Platform.OS === 'web' ? '체험판이에요. 실제로는 앱이 그대로 열리고, 0이 되면 잠겨요.' : '0이 되면 다시 잠겨요.'}
         </T>
-        {Platform.OS === 'web' && (
-          <Button variant="ghost" label="체험용: 1분 건너뛰기" onPress={skip} style={{ marginTop: 4 }} />
-        )}
       </View>
+      {Platform.OS === 'web' && <Button variant="ghost" label="1분 건너뛰기" onPress={skip} />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 20 },
-  tile: { width: '48%', flexGrow: 1, minHeight: 90, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.07)' },
-  panel: { marginTop: 16, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.08)', padding: 18 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  app: { color: 'rgba(255,255,255,0.7)', fontSize: 17, fontWeight: '600' },
+  clock: { color: colors.white, fontSize: 80, lineHeight: 92, fontWeight: '800', letterSpacing: -3 },
+  note: { color: 'rgba(255,255,255,0.5)', fontSize: 13, marginTop: 8, textAlign: 'center' },
 });

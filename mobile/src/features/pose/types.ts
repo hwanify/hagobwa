@@ -6,8 +6,8 @@ export interface PoseCameraProps {
   exercise: ExerciseId;
   /** Called once per counted rep. */
   onRep: () => void;
-  /** Start the camera as soon as the screen opens. */
-  autoStart?: boolean;
+  /** Height of the controls laid over the top of the picture. */
+  top: number;
   /** Reports camera state, e.g. to offer tap counting only when the camera can't be used. */
   onStatus?: (status: CameraStatus) => void;
 }

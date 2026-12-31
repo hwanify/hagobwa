@@ -4,7 +4,7 @@ import { AppState as RNAppState } from 'react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import type { AppId } from '@/core/apps';
+import { DEFAULT_LOCKED, type AppId } from '@/core/apps';
 import { firstOpenedAtFor } from '@/core/plan';
 import { repsNeeded, type Difficulty, type ExerciseId } from '@/core/rates';
 import {
@@ -77,7 +77,7 @@ const defaults: Settings & { bank: BankState } & BlockerSync & Install = {
   blockerUntil: -1,
   onboarded: false,
   goalHours: 2,
-  lockedApps: ['youtube', 'instagram'],
+  lockedApps: DEFAULT_LOCKED,
   difficulty: 'normal',
   sound: true,
   guideSeen: [],

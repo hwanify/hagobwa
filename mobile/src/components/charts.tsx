@@ -1,24 +1,12 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Mono, Muted, T } from '@/components/ui';
+import { Muted, Num, T } from '@/components/ui';
 import { WEEKDAY_LABELS } from '@/core/dates';
 import type { DayTotal } from '@/core/timebank';
 import { colors } from '@/theme';
 
-/**
- * Chart colors. Push-ups = brand red, squats = a lighter red from the same family.
- * Passes the CVD (15.5) and normal-vision (17.8) separation checks. The light red is under 3:1
- * against the background, so identity is also carried by the legend, 2px gaps between
- * segments and the visible totals.
- */
-export const SERIES = { pushup: colors.red, squat: '#F0989A' } as const;
-
-/**
- * Month heatmap ramp on the page background: no reps → most reps.
- * One hue, light → dark, with clear steps so the grid reads crisp rather than washed out.
- */
-const EMPTY = '#E9EAE4';
-const HEAT = [EMPTY, '#F2B4B6', '#E9797C', colors.red, '#A82A30'];
+/** Reps in a day → how red its calendar square is. One hue, light → dark. */
+const HEAT = ['transparent', '#F9D5D6', '#F2A3A6', colors.red, '#A82A30'];
 
 function heatLevel(reps: number): number {
   if (reps <= 0) return 0;
@@ -28,64 +16,14 @@ function heatLevel(reps: number): number {
   return 4;
 }
 
-export function Legend() {
-  return (
-    <View style={styles.legend}>
-      <View style={styles.legendItem}>
-        <View style={[styles.swatch, { backgroundColor: SERIES.pushup }]} />
-        <Muted style={styles.legendText}>푸시업</Muted>
-      </View>
-      <View style={styles.legendItem}>
-        <View style={[styles.swatch, { backgroundColor: SERIES.squat }]} />
-        <Muted style={styles.legendText}>스쿼트</Muted>
-      </View>
-    </View>
-  );
-}
-
-/** Two-segment bar (push-ups then squats) with a 2px gap and fully rounded outer ends. */
-export function SplitBar({ pushup, squat, height = 10, widthPct = 100 }: { pushup: number; squat: number; height?: number; widthPct?: number }) {
-  if (pushup + squat === 0) return null;
-  const r = height / 2;
-  return (
-    <View style={{ flexDirection: 'row', gap: pushup && squat ? 2 : 0, height, width: `${widthPct}%` }}>
-      {pushup > 0 && (
-        <View
-          style={{
-            flex: pushup,
-            backgroundColor: SERIES.pushup,
-            borderTopLeftRadius: r,
-            borderBottomLeftRadius: r,
-            borderTopRightRadius: squat ? 0 : r,
-            borderBottomRightRadius: squat ? 0 : r,
-          }}
-        />
-      )}
-      {squat > 0 && (
-        <View
-          style={{
-            flex: squat,
-            backgroundColor: SERIES.squat,
-            borderTopRightRadius: r,
-            borderBottomRightRadius: r,
-            borderTopLeftRadius: pushup ? 0 : r,
-            borderBottomLeftRadius: pushup ? 0 : r,
-          }}
-        />
-      )}
-    </View>
-  );
-}
-
-/** This week, one row per weekday (Mon..Sun): split bar + total. */
+/** This week, one row per weekday (Mon..Sun). Today is the red one. */
 export function WeekBars({ days, today }: { days: DayTotal[]; today: number }) {
   const max = Math.max(1, ...days.map((d) => d.pushup + d.squat));
   return (
-    <View style={{ gap: 2 }}>
+    <View>
       {days.map((d, i) => {
         const total = d.pushup + d.squat;
         const isToday = d.day === today;
-        const future = d.day > today;
         return (
           <View
             key={d.day}
@@ -93,15 +31,13 @@ export function WeekBars({ days, today }: { days: DayTotal[]; today: number }) {
             accessibilityLabel={`${WEEKDAY_LABELS[i]}요일 푸시업 ${d.pushup}회 스쿼트 ${d.squat}회`}
             style={styles.weekRow}
           >
-            <T style={[styles.weekDay, isToday && { color: colors.red }, future && { opacity: 0.35 }]}>{WEEKDAY_LABELS[i]}</T>
-            <View style={styles.weekTrack}>
-              {total > 0 ? (
-                <SplitBar pushup={d.pushup} squat={d.squat} widthPct={(total / max) * 100} />
-              ) : (
-                <View style={[styles.weekEmpty, future && { opacity: 0.5 }]} />
+            <T style={[styles.weekDay, isToday && { color: colors.ink, fontWeight: '800' }]}>{WEEKDAY_LABELS[i]}</T>
+            <View style={{ flex: 1 }}>
+              {total > 0 && (
+                <View style={[styles.weekBar, { width: `${(total / max) * 100}%`, backgroundColor: isToday ? colors.red : '#F2A3A6' }]} />
               )}
             </View>
-            <Mono style={[styles.weekTotal, !total && { color: colors.mute, opacity: 0.5 }]}>{total || '-'}</Mono>
+            <Num style={styles.weekTotal}>{total || ''}</Num>
           </View>
         );
       })}
@@ -109,12 +45,8 @@ export function WeekBars({ days, today }: { days: DayTotal[]; today: number }) {
   );
 }
 
-/**
- * Month heatmap (Mon-first): one rounded square per elapsed day,
- * darker = more reps. Future days are left blank. A small dot marks today (red) or the
- * selected day (ink).
- */
-export function MonthHeatmap({
+/** The month as a calendar: the more reps, the redder the day. Tap a past day to pick it. */
+export function MonthCalendar({
   days,
   today,
   selected,
@@ -122,22 +54,17 @@ export function MonthHeatmap({
 }: {
   days: DayTotal[];
   today: number;
-  selected: number | null;
+  selected: number;
   onSelect: (d: DayTotal) => void;
 }) {
   const first = new Date(days[0]?.day ?? today);
   const lead = (first.getDay() + 6) % 7;
   const cells: (DayTotal | null)[] = [...Array.from({ length: lead }, () => null), ...days];
   while (cells.length % 7) cells.push(null);
-  const weeks: (DayTotal | null)[][] = [];
-  for (let i = 0; i < cells.length; i += 7) {
-    const week = cells.slice(i, i + 7);
-    // Only weeks that have started; future weeks would just leave an empty gap.
-    if (week.some((d) => d && d.day <= today)) weeks.push(week);
-  }
+  const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
 
   return (
-    <View style={{ gap: 2 }}>
+    <View style={{ gap: 4 }}>
       <View style={styles.calRow}>
         {WEEKDAY_LABELS.map((w) => (
           <Muted key={w} style={styles.calHead}>
@@ -148,54 +75,51 @@ export function MonthHeatmap({
       {weeks.map((week, wi) => (
         <View key={wi} style={styles.calRow}>
           {week.map((d, di) => {
-            if (!d || d.day > today) return <View key={di} style={styles.calSlot} />;
+            if (!d) return <View key={di} style={styles.calSlot} />;
             const total = d.pushup + d.squat;
-            const isSel = selected === d.day;
-            const isToday = d.day === today;
+            const level = heatLevel(total);
+            const future = d.day > today;
+            const n = new Date(d.day).getDate();
             return (
               <Pressable
                 key={di}
                 accessibilityRole="button"
-                accessibilityLabel={`${new Date(d.day).getDate()}일 ${total}회`}
-                accessibilityState={{ selected: isSel }}
+                accessibilityLabel={`${n}일 ${total}회`}
+                accessibilityState={{ selected: selected === d.day, disabled: future }}
+                disabled={future}
                 onPress={() => onSelect(d)}
-                hitSlop={2}
                 style={styles.calSlot}
               >
-                <View style={[styles.calSquare, { backgroundColor: HEAT[heatLevel(total)] }]} />
-                <View style={[styles.calDot, { backgroundColor: isToday ? colors.red : isSel ? colors.ink : 'transparent' }]} />
+                <View style={[styles.calDay, { backgroundColor: HEAT[level] }, selected === d.day && styles.calSelected]}>
+                  <Num
+                    style={[
+                      styles.calNum,
+                      { color: level >= 3 ? colors.white : future ? '#C3C6CB' : level > 0 ? colors.ink : colors.mute },
+                      d.day === today && { fontWeight: '800' },
+                      d.day === today && level === 0 && { color: colors.red },
+                    ]}
+                  >
+                    {n}
+                  </Num>
+                </View>
               </Pressable>
             );
           })}
         </View>
       ))}
-      <View style={styles.heatLegend}>
-        <Muted style={styles.heatLegendText}>적게</Muted>
-        {HEAT.map((c) => (
-          <View key={c} style={[styles.heatSwatch, { backgroundColor: c }]} />
-        ))}
-        <Muted style={styles.heatLegendText}>많이</Muted>
-      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  legend: { flexDirection: 'row', gap: 12 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  swatch: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 12, fontWeight: '600' },
-  weekRow: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 34 },
-  weekDay: { width: 18, fontSize: 14, fontWeight: '700', color: colors.ink },
-  weekTrack: { flex: 1, justifyContent: 'center' },
-  weekEmpty: { height: 10, borderRadius: 5, backgroundColor: EMPTY },
-  weekTotal: { width: 30, textAlign: 'right', fontSize: 14 },
+  weekRow: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 40 },
+  weekDay: { width: 18, fontSize: 15, fontWeight: '600', color: colors.mute },
+  weekBar: { height: 12, borderRadius: 3 },
+  weekTotal: { width: 34, textAlign: 'right', fontSize: 15 },
   calRow: { flexDirection: 'row' },
-  calHead: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '600', marginBottom: 6 },
-  calSlot: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 3 },
-  calSquare: { width: 32, height: 32, borderRadius: 10 },
-  calDot: { width: 4, height: 4, borderRadius: 2 },
-  heatLegend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4, marginTop: 8 },
-  heatLegendText: { fontSize: 12, fontWeight: '600' },
-  heatSwatch: { width: 10, height: 10, borderRadius: 3 },
+  calHead: { flex: 1, textAlign: 'center', fontSize: 13, marginBottom: 4 },
+  calSlot: { flex: 1, alignItems: 'center' },
+  calDay: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  calSelected: { borderWidth: 2, borderColor: colors.ink },
+  calNum: { fontSize: 15, fontWeight: '600' },
 });

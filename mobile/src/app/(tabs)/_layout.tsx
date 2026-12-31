@@ -1,9 +1,9 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BarbellIcon, TabIcon, type TabIconName } from '@/components/tab-icons';
+import { TabIcon, type TabIconName } from '@/components/tab-icons';
 import { T } from '@/components/ui';
 import { useAppStore } from '@/store/app-store';
 import { colors, MAX_WIDTH } from '@/theme';
@@ -14,6 +14,9 @@ const ITEMS: { name: string; label: string; icon: TabIconName }[] = [
   { name: 'stats', label: '기록', icon: 'records' },
   { name: 'settings', label: '설정', icon: 'settings' },
 ];
+
+/** Idle tabs: grey, still readable at 11pt. */
+const IDLE = '#8A8E95';
 
 function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
@@ -30,29 +33,15 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
         onPress={() => route && navigateToTab(route.key)}
         style={styles.item}
       >
-        <TabIcon name={item.icon} active={active} color={active ? colors.red : colors.mute} />
-        <T style={[styles.label, { color: active ? colors.red : colors.mute }]}>{item.label}</T>
+        <TabIcon name={item.icon} active={active} color={active ? colors.ink : IDLE} />
+        <T maxFontSizeMultiplier={1.15} style={[styles.label, { color: active ? colors.ink : IDLE }]}>{item.label}</T>
       </Pressable>
     );
   };
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       <View style={styles.row}>
-        {tab(ITEMS[0])}
-        {tab(ITEMS[1])}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="운동하고 충전하기"
-          onPress={() => router.push('/workout')}
-          style={({ pressed }) => [styles.item, pressed && { opacity: 0.6 }]}
-        >
-          <View style={styles.workout}>
-            <BarbellIcon color={colors.white} size={18} />
-          </View>
-          <T style={[styles.label, { color: colors.ink }]}>운동</T>
-        </Pressable>
-        {tab(ITEMS[2])}
-        {tab(ITEMS[3])}
+        {ITEMS.map(tab)}
       </View>
     </View>
   );
@@ -76,6 +65,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 8 },
   item: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 4 },
   label: { fontSize: 11, fontWeight: '700' },
-  // The workout entry sits in line with the tabs: a small filled mark, not a floating button.
-  workout: { width: 34, height: 24, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
 });

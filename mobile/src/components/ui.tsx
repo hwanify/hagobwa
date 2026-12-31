@@ -1,8 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
   type StyleProp,
@@ -52,8 +55,9 @@ export function Screen({
 
 type TProps = TextProps & { style?: StyleProp<TextStyle>; children: ReactNode };
 
+/** Follows the phone's text size up to 1.3×, so large settings stay readable without breaking a screen. */
 export function T({ style, ...rest }: TProps) {
-  return <Text {...rest} style={[styles.text, style]} />;
+  return <Text maxFontSizeMultiplier={1.3} {...rest} style={[styles.text, style]} />;
 }
 export function H1(p: TProps) {
   return <T {...p} style={[styles.h1, p.style]} />;
@@ -68,8 +72,37 @@ export function Muted(p: TProps) {
 export function Num(p: TProps) {
   return <T {...p} style={[styles.mono, p.style]} />;
 }
-/** Older name for {@link Num}. */
-export const Mono = Num;
+
+/** The one big number on a screen with its unit set small on the baseline. */
+export function BigNum({
+  value,
+  unit,
+  size,
+  color = colors.ink,
+  moving,
+}: {
+  value: string | number;
+  unit: string;
+  size: number;
+  color?: string;
+  /** Counting up right now: fixed-width digits so it doesn't shake. */
+  moving?: boolean;
+}) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Math.round(size / 18) }}>
+      <T
+        maxFontSizeMultiplier={1}
+        style={[
+          { fontSize: size, lineHeight: Math.round(size * 1.12), fontWeight: '800', letterSpacing: -size / 26, color },
+          moving && { fontVariant: ['tabular-nums'] },
+        ]}
+      >
+        {value}
+      </T>
+      <T maxFontSizeMultiplier={1} style={{ fontSize: Math.round(size / 3), fontWeight: '700', color }}>{unit}</T>
+    </View>
+  );
+}
 
 /* ---------- buttons ---------- */
 
@@ -78,17 +111,18 @@ export function Button({
   onPress,
   variant = 'primary',
   disabled,
-  icon,
+  onDark,
   style,
 }: {
   label: string;
   onPress: () => void;
   variant?: 'primary' | 'quiet' | 'ink' | 'paper' | 'ghost';
   disabled?: boolean;
-  icon?: ReactNode;
+  /** Sits on a dark screen (changes how a disabled button looks). */
+  onDark?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const v = BUTTON[variant];
+  const v = !disabled ? BUTTON[variant] : variant === 'ghost' ? { bg: 'transparent', fg: '#A9ADB3' } : onDark ? BUTTON_OFF.dark : BUTTON_OFF.light;
   return (
     <Pressable
       accessibilityRole="button"
@@ -100,15 +134,18 @@ export function Button({
         { backgroundColor: v.bg },
         variant === 'ghost' && { paddingVertical: 12 },
         pressed && { transform: [{ scale: 0.98 }] },
-        disabled && { opacity: 0.4 },
         style,
       ]}
     >
-      {icon}
       <T style={[styles.buttonText, { color: v.fg }, variant === 'ghost' && { fontSize: 14 }]}>{label}</T>
     </Pressable>
   );
 }
+
+const BUTTON_OFF = {
+  light: { bg: colors.dim, fg: '#A0A4AB' },
+  dark: { bg: 'rgba(255,255,255,0.1)', fg: 'rgba(255,255,255,0.4)' },
+};
 
 const BUTTON = {
   primary: { bg: colors.red, fg: colors.white },
@@ -118,58 +155,32 @@ const BUTTON = {
   ghost: { bg: 'transparent', fg: colors.mute },
 } as const;
 
-export function Chip({
-  label,
-  active,
-  onPress,
-  tone = 'red',
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  tone?: 'red' | 'ink';
-}) {
-  const on = tone === 'red' ? colors.red : colors.ink;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={[styles.chip, { backgroundColor: active ? on : colors.ground }]}
-    >
-      <T style={[styles.chipText, { color: active ? colors.white : colors.mute }]}>{label}</T>
-    </Pressable>
-  );
-}
-
+/** Pick one of a few. `onVideo`: sits on the camera picture. */
 export function Segmented<T extends string>({
   options,
   value,
   onChange,
-  stretch,
-  plain,
+  onVideo,
 }: {
   options: { id: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
-  /** Fill the available width, items sharing it equally. */
-  stretch?: boolean;
-  /** No grey track behind the options; only the active one is filled. */
-  plain?: boolean;
+  onVideo?: boolean;
 }) {
   return (
-    <View style={[styles.segment, stretch && { alignSelf: 'stretch' }, plain && { backgroundColor: 'transparent', padding: 0, gap: 4 }]}>
+    <View style={[styles.segment, onVideo && { alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.45)' }]}>
       {options.map((o) => {
         const active = o.id === value;
+        const idle = onVideo ? colors.white : colors.mute;
         return (
           <Pressable
             key={o.id}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(o.id)}
-            style={[styles.segmentItem, stretch && { flex: 1, alignItems: 'center' }, active && { backgroundColor: colors.ink }]}
+            style={[styles.segmentItem, onVideo ? { paddingHorizontal: 18 } : { flex: 1 }, active && { backgroundColor: colors.white }]}
           >
-            <Text style={[styles.text, styles.chipText, { color: active ? colors.paper : colors.mute }]}>{o.label}</Text>
+            <Text maxFontSizeMultiplier={1.15} style={[styles.text, styles.segmentText, { color: active ? colors.ink : idle }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -177,12 +188,52 @@ export function Segmented<T extends string>({
   );
 }
 
-/* ---------- bits ---------- */
-
-export function Card({ children, style, tone = 'ground' }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'ground' | 'ink' | 'red' | 'paper' }) {
-  const bg = { ground: colors.ground, ink: colors.ink, red: colors.red, paper: colors.paper }[tone];
-  return <View style={[styles.card, { backgroundColor: bg }, style]}>{children}</View>;
+/** A settings-style line: label on the left, a value or control on the right. */
+export function ListRow({
+  label,
+  right,
+  onPress,
+  tone = 'ink',
+}: {
+  label: string;
+  /** Defaults to a chevron when the row opens something. */
+  right?: ReactNode;
+  onPress?: () => void;
+  tone?: 'ink' | 'red';
+}) {
+  return (
+    <Pressable
+      accessibilityRole={onPress ? 'button' : undefined}
+      onPress={onPress}
+      disabled={!onPress}
+      style={({ pressed }) => [styles.listRow, pressed && { opacity: 0.5 }]}
+    >
+      <T style={{ flex: 1, fontSize: 16, fontWeight: '600', color: colors[tone] }}>{label}</T>
+      {right === undefined ? onPress && <Chevron /> : right}
+    </Pressable>
+  );
 }
+
+/** The system switch in the app's red. */
+export function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <Switch
+      accessibilityLabel={label}
+      value={value}
+      onValueChange={onChange}
+      trackColor={{ false: colors.dim, true: colors.red }}
+      ios_backgroundColor={colors.dim}
+      thumbColor={colors.white}
+      {...(Platform.OS === 'web' ? { activeThumbColor: colors.white } : null)}
+    />
+  );
+}
+
+export function Chevron() {
+  return <Ionicons name="chevron-forward" size={16} color="#B4B7BC" />;
+}
+
+/* ---------- bits ---------- */
 
 export function AppTile({ appId, size = 40 }: { appId: string; size?: number }) {
   const app = appById(appId);
@@ -227,14 +278,6 @@ export function Ring({ ratio, size = 184, stroke = 14, children }: { ratio: numb
   );
 }
 
-export function ProgressBar({ ratio, color = colors.red, track = colors.ground, height = 8 }: { ratio: number; color?: string; track?: string; height?: number }) {
-  return (
-    <View style={{ height, borderRadius: height, backgroundColor: track, overflow: 'hidden' }}>
-      <View style={{ height, width: `${Math.max(0, Math.min(1, ratio)) * 100}%`, backgroundColor: color, borderRadius: height }} />
-    </View>
-  );
-}
-
 export function Row({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[{ flexDirection: 'row', alignItems: 'center' }, style]}>{children}</View>;
 }
@@ -264,9 +307,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   buttonText: { fontSize: 16, fontWeight: '700' },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill },
-  chipText: { fontSize: 13, fontWeight: '700' },
-  segment: { flexDirection: 'row', backgroundColor: colors.ground, borderRadius: radius.pill, padding: 4 },
-  segmentItem: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.pill },
-  card: { borderRadius: radius.md, padding: 16 },
+  segment: { flexDirection: 'row', backgroundColor: colors.dim, borderRadius: 12, padding: 3 },
+  segmentItem: { alignItems: 'center', paddingVertical: 8, borderRadius: 9 },
+  segmentText: { fontSize: 14, fontWeight: '700' },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
 });

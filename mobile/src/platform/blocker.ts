@@ -105,9 +105,9 @@ const simulated: AppBlocker = {
 
 // 하고봐 palette (src/theme): paper background, ink text, red accent.
 const RED = { red: 224, green: 69, blue: 74 };
-const PAPER = { red: 247, green: 247, blue: 243 };
+const PAPER = { red: 255, green: 255, blue: 255 };
 const INK = { red: 28, green: 28, blue: 26 };
-const MUTE = { red: 112, green: 112, blue: 106 };
+const MUTE = { red: 106, green: 110, blue: 117 };
 const WHITE = { red: 255, green: 255, blue: 255 };
 const ICON_FILE = 'hagobwa-shield-zero.png';
 
@@ -156,10 +156,9 @@ async function ensureShield(reps10: number, token: string) {
       // Opaque paper with a light blur so no coloured edge shows in the app switcher.
       backgroundColor: PAPER,
       backgroundBlurStyle: ScreenTime.UIBlurEffectStyle.extraLight,
-      // iOS fills in the app name at display time, so keep it away from Korean particles.
       title: '지금은 잠겨 있어요',
       titleColor: INK,
-      subtitle: `{applicationOrDomainDisplayName} · 푸시업 ${reps10}개면 10분 열려요.\n하고봐에서 운동하고 충전하세요.`,
+      subtitle: `하고봐에서 푸시업 ${reps10}개면 10분 열려요`,
       subtitleColor: MUTE,
       ...(hasIcon ? { iconAppGroupRelativePath: ICON_FILE } : { iconSystemName: 'lock.fill', iconTint: RED }),
       primaryButtonLabel: '확인',

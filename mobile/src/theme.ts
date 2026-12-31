@@ -1,14 +1,14 @@
 import { Platform } from 'react-native';
 
 export const colors = {
-  ground: '#ECEDE7',
-  paper: '#F7F7F3',
-  line: '#D5D6CF',
+  ground: '#F4F5F6',
+  paper: '#FFFFFF',
+  line: '#E6E7EA',
   ink: '#16181B',
-  mute: '#5C5F66',
+  mute: '#6A6E75',
   red: '#E0454A',
   white: '#FFFFFF',
-  dim: '#E2E3DC',
+  dim: '#ECEDF0',
 } as const;
 
 export const font = {

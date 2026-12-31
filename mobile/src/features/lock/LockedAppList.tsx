@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Divider, Muted, Row, T } from '@/components/ui';
+import { Divider, Row, T } from '@/components/ui';
 import { colors } from '@/theme';
 
 import { PickedItemLabel, type PickedItem } from '../../../modules/locked-apps';
@@ -59,14 +59,13 @@ export function LockedAppList() {
                   hitSlop={12}
                   style={styles.remove}
                 >
-                  <Ionicons name="close" size={18} color={colors.mute} />
+                  <Ionicons name="close" size={18} color="#B4B7BC" />
                 </Pressable>
               )}
             </Row>
           </View>
         );
       })}
-      {confirm && <Muted style={{ fontSize: 12, marginTop: 4 }}>빼면 이 앱은 운동하지 않아도 열려요.</Muted>}
     </View>
   );
 }
@@ -74,5 +73,5 @@ export function LockedAppList() {
 const styles = StyleSheet.create({
   row: { gap: 12, paddingVertical: 6, minHeight: 54 },
   label: { height: 44, width: '100%' },
-  remove: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ground },
+  remove: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
 });

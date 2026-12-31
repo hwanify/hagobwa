@@ -17,6 +17,9 @@ export const LOCKABLE_APPS: LockableApp[] = [
   { id: 'x', name: 'X', glyph: 'X', androidPackage: 'com.twitter.android' },
 ];
 
+/** Locked at first where Apple's picker isn't available. */
+export const DEFAULT_LOCKED: AppId[] = ['youtube', 'instagram'];
+
 export function appById(id: string): LockableApp | undefined {
   return LOCKABLE_APPS.find((a) => a.id === id);
 }

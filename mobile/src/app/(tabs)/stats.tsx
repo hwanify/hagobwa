@@ -1,15 +1,12 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Legend, MonthHeatmap, SplitBar, WeekBars } from '@/components/charts';
-import { BarbellIcon } from '@/components/tab-icons';
-import { Button, Card, Divider, H1, Mono, Muted, Row, Screen, Segmented, T } from '@/components/ui';
+import { MonthCalendar, WeekBars } from '@/components/charts';
+import { BigNum, Chevron, Divider, H1, Muted, Num, Row, Screen, Segmented, T } from '@/components/ui';
 import { addDays, startOfDay, startOfWeek, WEEKDAY_LABELS } from '@/core/dates';
 import { formatDuration } from '@/core/format';
-import { EXERCISE_LABEL, EXERCISES } from '@/core/rates';
-import { dailyTotals, dayLogs, exerciseTotals, streakDays, usageBetween, type DayLog, type WorkoutRecord } from '@/core/timebank';
+import { EXERCISE_LABEL } from '@/core/rates';
+import { dailyTotals, dayLogs, exerciseTotals, usageBetween, type DayLog, type WorkoutRecord } from '@/core/timebank';
 import { openCharge } from '@/navigation';
 import { useAppStore, useNow } from '@/store/app-store';
 import { colors } from '@/theme';
@@ -35,106 +32,64 @@ function timeOf(ms: number): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-/** Bold section title with an optional small label on the right. */
-function Section({ title, right, children, first }: { title: string; right?: ReactNode; children: ReactNode; first?: boolean }) {
+/** "푸시업 15회 · 스쿼트 20회", only what was done. */
+function splitText(pushup: number, squat: number): string {
+  return [pushup > 0 && `푸시업 ${pushup}회`, squat > 0 && `스쿼트 ${squat}회`].filter(Boolean).join(' · ');
+}
+
+/** The period's total, what it was made of, and the time it bought next to the time used. */
+function Summary({ pushup, squat, earnedSec, usedSec }: { pushup: number; squat: number; earnedSec: number; usedSec: number }) {
+  const total = pushup + squat;
   return (
-    <View style={{ marginTop: first ? 20 : 32 }}>
-      <Row style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-        <T style={styles.sectionTitle}>{title}</T>
-        {typeof right === 'string' ? <Muted style={{ fontSize: 12 }}>{right}</Muted> : right}
+    <View style={{ marginTop: 28 }}>
+      <BigNum value={total.toLocaleString('ko-KR')} unit="회" size={56} color={total === 0 ? '#B4B7BC' : undefined} />
+      {total > 0 && <Muted style={{ fontSize: 15 }}>{splitText(pushup, squat)}</Muted>}
+      <Row style={{ marginTop: 20, gap: 32 }}>
+        <Figure label="충전" sec={earnedSec} />
+        <Figure label="사용" sec={usedSec} />
       </Row>
-      {children}
     </View>
   );
 }
 
-/** One workout as a log entry, text only: time, what was done, and the time it earned. */
-/** "어제", "그제" or "11/26": for lists that mix days. */
-function shortDay(ms: number, today: number): string {
-  const day = startOfDay(ms);
-  if (day === addDays(today, -1)) return '어제';
-  if (day === addDays(today, -2)) return '그제';
-  const d = new Date(ms);
-  return `${d.getMonth() + 1}/${d.getDate()}`;
+function Figure({ label, sec }: { label: string; sec: number }) {
+  return (
+    <Row style={{ gap: 8 }}>
+      <Muted style={{ fontSize: 15 }}>{label}</Muted>
+      <Num style={{ fontSize: 15 }}>{formatDuration(Math.floor(sec / 60) * 60)}</Num>
+    </Row>
+  );
 }
 
-function RecordRow({ w, today, showDay = false }: { w: WorkoutRecord; today: number; showDay?: boolean }) {
+/** One workout: time, what was done, the time it earned. Opens its 충전 screen. */
+function RecordRow({ w, today }: { w: WorkoutRecord; today: number }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${dayTitle(startOfDay(w.at), today)} ${timeOf(w.at)} ${EXERCISE_LABEL[w.exercise]} ${w.reps}회, ${formatDuration(w.earnedSec)} 충전`}
       onPress={() => openCharge(w.id)}
-      style={({ pressed }) => [styles.record, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.record, pressed && { opacity: 0.5 }]}
     >
-      <Mono style={styles.recordTime}>{showDay ? shortDay(w.at, today) : timeOf(w.at)}</Mono>
+      <Num style={styles.recordTime}>{timeOf(w.at)}</Num>
       <T style={{ flex: 1, fontSize: 16, fontWeight: '600' }}>
         {EXERCISE_LABEL[w.exercise]} {w.reps}회
       </T>
-      <Mono style={{ fontSize: 15, color: colors.red }}>+{formatDuration(w.earnedSec)}</Mono>
-      <Ionicons name="chevron-forward" size={16} color={colors.mute} />
+      <Num style={{ fontSize: 15, fontWeight: '600', color: colors.mute }}>+{formatDuration(w.earnedSec)}</Num>
+      <Chevron />
     </Pressable>
   );
 }
 
-function RecordList({ logs, today }: { logs: DayLog[]; today: number }) {
-  if (logs.length === 0) return <Muted style={{ paddingVertical: 8 }}>이 기간에는 운동 기록이 없어요.</Muted>;
+function Records({ log, today }: { log: DayLog; today: number }) {
   return (
-    <View style={{ gap: 20 }}>
-      {logs.map((log) => (
-        <View key={log.day}>
-          <Row style={{ justifyContent: 'space-between', marginBottom: 4 }}>
-            <Muted style={{ fontSize: 13, fontWeight: '700' }}>{dayTitle(log.day, today)}</Muted>
-            <Muted style={{ fontSize: 12 }}>
-              {EXERCISES.filter((e) => log.totals[e.id] > 0)
-                .map((e) => `${e.label} ${log.totals[e.id]}회`)
-                .join(' · ')}
-            </Muted>
-          </Row>
-          {log.workouts.map((w, i) => (
-            <View key={w.id}>
-              {i > 0 && <Divider />}
-              <RecordRow w={w} today={today} />
-            </View>
-          ))}
+    <>
+      {log.workouts.map((w, i) => (
+        <View key={w.id}>
+          {i > 0 && <Divider />}
+          <RecordRow w={w} today={today} />
         </View>
       ))}
-    </View>
-  );
-}
-
-/** 푸시업 · 스쿼트 · 충전 as grey stat cards (same style as 홈). */
-function StatCards({ pushup, squat, earnedSec }: { pushup: number; squat: number; earnedSec: number }) {
-  return (
-    <Row style={{ gap: 8 }}>
-      <Card style={{ flex: 1 }}>
-        <Muted style={{ fontSize: 12 }}>푸시업</Muted>
-        <T style={styles.stat}>{pushup}회</T>
-      </Card>
-      <Card style={{ flex: 1 }}>
-        <Muted style={{ fontSize: 12 }}>스쿼트</Muted>
-        <T style={styles.stat}>{squat}회</T>
-      </Card>
-      <Card style={{ flex: 1 }}>
-        <Muted style={{ fontSize: 12 }}>충전</Muted>
-        <T style={[styles.stat, { color: colors.red }]} numberOfLines={1}>
-          {Math.floor(earnedSec / 60).toLocaleString('ko-KR')}분
-        </T>
-      </Card>
-    </Row>
-  );
-}
-
-/** A day's split: grey stat cards and the push-up/squat bar. */
-function DayBreakdown({ pushup, squat, earnedSec }: { pushup: number; squat: number; earnedSec: number }) {
-  if (pushup + squat === 0) return <Muted>운동 기록이 없는 날이에요.</Muted>;
-  return (
-    <View style={{ gap: 14 }}>
-      <StatCards pushup={pushup} squat={squat} earnedSec={earnedSec} />
-      <View style={{ gap: 8 }}>
-        <SplitBar pushup={pushup} squat={squat} height={10} />
-        <Legend />
-      </View>
-    </View>
+    </>
   );
 }
 
@@ -152,148 +107,57 @@ export default function Stats() {
   const monthDays = new Date(nowDate.getFullYear(), nowDate.getMonth() + 1, 0).getDate();
   const from = period === 'today' ? today : period === 'week' ? weekStart : period === 'month' ? monthStart : 0;
   const totals = exerciseTotals(bank, from, tomorrow);
-  const streak = streakDays(bank, now);
-  const used = usageBetween(bank, from, tomorrow);
-  const earned = totals.pushup.earnedSec + totals.squat.earnedSec;
-  const todayLogs = dayLogs(bank, today, tomorrow);
-  const quietToday = period === 'today' && todayLogs.length === 0;
 
-  let body: ReactNode = null;
-
-  if (period === 'today' && todayLogs.length === 0) {
-    // Nothing yet today: a big grey 0 against yesterday's count, so there's something to beat.
-    const recent = dayLogs(bank, 0, today).flatMap((l) => l.workouts).slice(0, 3);
-    const [yday] = dailyTotals(bank, addDays(today, -1), 1);
-    const ydayReps = yday.pushup + yday.squat;
-    body = (
-      <>
-        <View style={styles.zero}>
-          <Muted style={{ fontSize: 13, fontWeight: '600' }}>오늘</Muted>
-          <Mono style={styles.zeroNum}>
-            0<T style={styles.zeroUnit}>회</T>
-          </Mono>
-          <View style={styles.zeroTrack} />
-          <Muted style={{ marginTop: 10, fontSize: 13 }}>
-            {ydayReps > 0 ? (
-              <>
-                어제 <T style={{ fontSize: 13, fontWeight: '800' }}>{ydayReps}회</T> · 이길 수 있어요
-              </>
-            ) : streak > 0 ? (
-              `${streak}일 연속 중이에요. 오늘 하면 ${streak + 1}일째!`
-            ) : (
-              '한 세트만 해도 시간이 충전돼요.'
-            )}
-          </Muted>
-        </View>
-        <Button
-          style={{ marginTop: 22 }}
-          label="운동하고 충전하기"
-          icon={<BarbellIcon color={colors.white} size={20} />}
-          onPress={() => router.push('/workout')}
-        />
-        {recent.length > 0 && (
-          <Section title="최근 기록">
-            {recent.map((w, i) => (
-              <View key={w.id}>
-                {i > 0 && <Divider />}
-                <RecordRow w={w} today={today} showDay />
-              </View>
-            ))}
-          </Section>
-        )}
-      </>
-    );
-  } else if (period === 'today') {
-    const [t] = dailyTotals(bank, today, 1);
-    const logs = todayLogs;
-    body = (
-      <>
-        <Section title="오늘 한 운동" right={`${streak}일 연속`} first>
-          <DayBreakdown pushup={t.pushup} squat={t.squat} earnedSec={t.earnedSec} />
-        </Section>
-        <Section title="운동 기록" right={logs[0] ? `${logs[0].workouts.length}건` : undefined}>
-          {logs[0] ? (
-            logs[0].workouts.map((w, i) => (
-              <View key={w.id}>
-                {i > 0 && <Divider />}
-                <RecordRow w={w} today={today} />
-              </View>
-            ))
-          ) : (
-            <Muted>아직 오늘 운동 기록이 없어요.</Muted>
-          )}
-        </Section>
-      </>
-    );
-  } else if (period === 'week') {
-    body = (
-      <>
-        <Section title="요일별" right={<Legend />} first>
-          <WeekBars days={dailyTotals(bank, weekStart, 7)} today={today} />
-        </Section>
-      </>
-    );
+  let body: ReactNode;
+  if (period === 'week') {
+    body = <WeekBars days={dailyTotals(bank, weekStart, 7)} today={today} />;
   } else if (period === 'month') {
     const month = dailyTotals(bank, monthStart, monthDays);
-    const activeDays = month.filter((d) => d.day <= today && d.pushup + d.squat > 0).length;
-    const selDay = selectedDay ?? today;
-    const sel = month.find((d) => d.day === selDay);
+    const selected = selectedDay ?? today;
+    const day = month.find((d) => d.day === selected);
     body = (
       <>
-        <Section title={`${nowDate.getFullYear()}년 ${nowDate.getMonth() + 1}월`} right={`${activeDays}일 운동`} first>
-          <MonthHeatmap days={month} today={today} selected={selDay} onSelect={(d) => setSelectedDay(d.day)} />
-        </Section>
-        {sel && (
-          <Section title={dayTitle(sel.day, today)}>
-            <DayBreakdown pushup={sel.pushup} squat={sel.squat} earnedSec={sel.earnedSec} />
-          </Section>
+        <MonthCalendar days={month} today={today} selected={selected} onSelect={(d) => setSelectedDay(d.day)} />
+        {day && (
+          <Row style={styles.dayLine}>
+            <T style={{ fontSize: 15, fontWeight: '700' }}>{dayTitle(day.day, today)}</T>
+            <Muted style={{ fontSize: 15 }}>{splitText(day.pushup, day.squat) || '쉰 날'}</Muted>
+          </Row>
         )}
       </>
     );
   } else {
+    const logs = dayLogs(bank, from, tomorrow);
     body = (
-      <Section title="운동 기록" right="눌러서 기록 보기" first>
-        <RecordList logs={dayLogs(bank, 0, tomorrow)} today={today} />
-      </Section>
+      <View style={{ gap: 24 }}>
+        {logs.map((log) => (
+          <View key={log.day}>
+            {period === 'all' && <Muted style={styles.dayHead}>{dayTitle(log.day, today)}</Muted>}
+            <Records log={log} today={today} />
+          </View>
+        ))}
+      </View>
     );
   }
 
   return (
     <Screen edges={['top']}>
-      <H1 style={{ marginTop: 8 }}>기록</H1>
-      <View style={{ marginTop: 16 }}>
-        <Segmented options={PERIODS} value={period} onChange={setPeriod} stretch plain />
-      </View>
-
-      {period !== 'today' && (
-        <View style={{ marginTop: 20 }}>
-          <StatCards pushup={totals.pushup.reps} squat={totals.squat.reps} earnedSec={totals.pushup.earnedSec + totals.squat.earnedSec} />
-        </View>
-      )}
-
-      {!quietToday && (
-        <Row style={styles.usage}>
-          <Muted style={{ fontSize: 13 }}>{PERIODS.find((p) => p.id === period)?.label} 잠긴 앱 사용</Muted>
-          <T style={{ fontSize: 15, fontWeight: '800' }}>
-            {formatDuration(used)}
-            <Muted style={{ fontSize: 13, fontWeight: '600' }}> / 충전 {formatDuration(earned)}</Muted>
-          </T>
-        </Row>
-      )}
-
-      {body}
+      <H1 style={{ marginTop: 8, marginBottom: 16 }}>기록</H1>
+      <Segmented options={PERIODS} value={period} onChange={setPeriod} />
+      <Summary
+        pushup={totals.pushup.reps}
+        squat={totals.squat.reps}
+        earnedSec={totals.pushup.earnedSec + totals.squat.earnedSec}
+        usedSec={usageBetween(bank, from, tomorrow)}
+      />
+      <View style={{ marginTop: 32 }}>{body}</View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  sectionTitle: { fontSize: 17, fontWeight: '800' },
-  zero: { alignItems: 'center', marginTop: 32 },
-  zeroNum: { fontSize: 76, lineHeight: 84, letterSpacing: -3, color: '#C9CAC2' },
-  zeroUnit: { fontSize: 22, fontWeight: '700', color: '#C9CAC2' },
-  zeroTrack: { width: 220, height: 8, borderRadius: 8, backgroundColor: colors.dim, marginTop: 10 },
-  usage: { justifyContent: 'space-between', marginTop: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.line },
-  stat: { fontSize: 18, fontWeight: '800', marginTop: 4 },
-  record: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 14 },
-  recordTime: { width: 48, fontSize: 14, color: colors.mute },
+  record: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 16 },
+  recordTime: { width: 48, fontSize: 15, fontWeight: '600', color: colors.mute },
+  dayHead: { fontSize: 14, fontWeight: '600' },
+  dayLine: { justifyContent: 'space-between', marginTop: 24 },
 });

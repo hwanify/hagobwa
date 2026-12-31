@@ -16,8 +16,3 @@ export function TabIcon({ name, color, active = false, size = 24 }: { name: TabI
   const g = GLYPH[name];
   return <Ionicons name={active ? g.active : g.idle} size={size} color={color} />;
 }
-
-/** Workout button glyph. */
-export function BarbellIcon({ color, size = 26 }: { color: string; size?: number }) {
-  return <Ionicons name="barbell" size={size} color={color} />;
-}

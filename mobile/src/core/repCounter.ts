@@ -1018,15 +1018,3 @@ export class RepCounter {
     this.peakSinceBottom = 0;
   }
 }
-
-export const HINT_TEXT: Record<Hint, string> = {
-  '': '',
-  'get-ready': '팔을 펴고 엎드린 자세로 잠깐 멈추면 시작해요',
-  'stand-ready': '발끝까지 보이게 서서 잠깐 멈추면 시작해요',
-  'show-hands': '양손이 보이게 폰을 조금 더 멀리 두세요',
-  'show-head': '머리가 잘려요. 폰을 조금 더 멀리 두거나 뒤로 기울여 주세요',
-  'show-arms': '어깨부터 손목까지 화면에 보이게 해주세요',
-  'show-legs': '발끝까지 화면에 보이게 조금 뒤로 물러나 주세요',
-  straighten: '허리를 펴고 몸을 일직선으로',
-  'no-person': '사람이 안 보여요. 몸이 화면에 들어오게 해주세요',
-};

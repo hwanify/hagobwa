@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { T } from '@/components/ui';
-import { HINT_TEXT, RepCounter, type Landmark } from '@/core/repCounter';
-import { colors, font } from '@/theme';
+import { guideFor, type Guide } from '@/core/guide';
+import { RepCounter, type Landmark } from '@/core/repCounter';
+import { colors } from '@/theme';
 
+import { CameraOverlay, type CameraProblem } from './CameraOverlay';
 import type { CameraStatus, PoseCameraProps } from './types';
 
 const MP_VERSION = '0.10.14';
@@ -24,7 +25,7 @@ interface Landmarker {
  * Browser rep counter: webcam + MediaPipe Pose Landmarker, all on-device.
  * Frames never leave the browser.
  */
-export default function PoseCamera({ exercise, onRep, autoStart = false, onStatus, fill = false }: PoseCameraProps & { fill?: boolean }) {
+export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCameraProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stopRef = useRef<(() => void) | null>(null);
@@ -33,8 +34,9 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
   const exerciseRef = useRef(exercise);
   exerciseRef.current = exercise;
   const [status, setStatus] = useState<Status>('idle');
-  const [hint, setHint] = useState('');
-  const [angle, setAngle] = useState<number | null>(null);
+  const [problem, setProblem] = useState<CameraProblem>('failed');
+  const [guide, setGuide] = useState<Guide | null>(null);
+  const [counting, setCounting] = useState(false);
 
   useEffect(() => {
     onRepRef.current = onRep;
@@ -47,7 +49,6 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
   async function start() {
     if (status === 'loading' || status === 'running') return;
     setStatus('loading');
-    setHint('카메라와 자세 인식 모델을 불러오는 중');
     let stream: MediaStream | null = null;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -101,8 +102,8 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
         if (ctx) draw(ctx, canvas, video, lm, exerciseRef.current, now < flashUntil);
         if (now - lastUi > 150) {
           lastUi = now;
-          setAngle(u.angle === null ? null : Math.round(u.angle));
-          setHint(HINT_TEXT[u.hint] || (u.phase === 'down' ? '좋아요, 올라오세요' : '천천히 내려가세요'));
+          setCounting(u.ready);
+          setGuide(guideFor(exerciseRef.current, u.hint, u.ready));
         }
       };
       raf = requestAnimationFrame(loop);
@@ -120,11 +121,7 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
       stream?.getTracks().forEach((t) => t.stop());
       setStatus('error');
       const name = err instanceof DOMException ? err.name : '';
-      setHint(
-        name === 'NotAllowedError'
-          ? '카메라 권한이 거절됐어요. 아래 탭 버튼으로 세어도 돼요.'
-          : '이 기기에서는 카메라 인식을 쓸 수 없어요. 탭 버튼으로 세어 주세요.',
-      );
+      setProblem(name === 'NotAllowedError' ? 'denied' : 'failed');
     }
   }
 
@@ -132,39 +129,23 @@ export default function PoseCamera({ exercise, onRep, autoStart = false, onStatu
     onStatus?.(status);
   }, [onStatus, status]);
   useEffect(() => {
-    if (autoStart) void start();
+    void start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function stop() {
-    stopRef.current?.();
-    setStatus('idle');
-    setHint('');
-    setAngle(null);
-  }
-
   return (
-    <View style={[styles.frame, fill && styles.fill]}>
+    <View style={styles.frame}>
       <video ref={videoRef} playsInline muted style={mediaStyle} />
       <canvas ref={canvasRef} style={mediaStyle} />
-      {status !== 'running' ? (
-        <View style={styles.overlay}>
-          <Pressable accessibilityRole="button" onPress={start} disabled={status === 'loading'} style={styles.startBtn}>
-            <T style={styles.startText}>{status === 'loading' ? '준비 중...' : '카메라로 세기'}</T>
-          </Pressable>
-          <T style={styles.overlayNote}>{hint || '영상은 저장도 전송도 하지 않아요.'}</T>
-        </View>
-      ) : (
-        <View style={styles.bar}>
-          <T style={styles.barText} numberOfLines={1}>{hint}</T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            {angle !== null && <T style={styles.angle}>{angle}°</T>}
-            <Pressable accessibilityRole="button" onPress={stop} style={styles.offBtn}>
-              <T style={styles.offText}>끄기</T>
-            </Pressable>
-          </View>
-        </View>
-      )}
+      <CameraOverlay
+        exercise={exercise}
+        status={status}
+        problem={problem}
+        guide={guide}
+        counting={counting}
+        top={top}
+        onRetry={() => void start()}
+      />
     </View>
   );
 }
@@ -246,20 +227,5 @@ const mediaStyle: React.CSSProperties = {
 };
 
 const styles = StyleSheet.create({
-  frame: { width: '100%', aspectRatio: 4 / 3, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.ink },
-  /** Take the height the parent gives instead of a fixed aspect ratio. */
-  fill: { flex: 1, aspectRatio: undefined, minHeight: 200 },
-  overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 20 },
-  startBtn: { backgroundColor: colors.paper, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
-  startText: { fontWeight: '700', fontSize: 14 },
-  overlayNote: { color: 'rgba(247,247,243,0.7)', fontSize: 12, textAlign: 'center' },
-  bar: {
-    position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'space-between', gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: 'rgba(22,24,27,0.75)',
-  },
-  barText: { color: colors.paper, fontSize: 12, fontWeight: '600', flex: 1 },
-  angle: { color: 'rgba(247,247,243,0.7)', fontSize: 11, fontFamily: font.mono },
-  offBtn: { backgroundColor: 'rgba(247,247,243,0.15)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  offText: { color: colors.paper, fontSize: 11, fontWeight: '700' },
+  frame: { flex: 1, overflow: 'hidden', backgroundColor: colors.ink },
 });
-

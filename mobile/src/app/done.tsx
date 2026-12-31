@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
@@ -77,7 +76,7 @@ export default function Done() {
 
   const footer = fresh ? (
     backApp ? (
-      <Button label={`${backApp.name} 보러 가기`} onPress={goBackToApp} icon={<Ionicons name="arrow-forward" size={18} color={colors.white} />} />
+      <Button label={`${backApp.name} 보러 가기`} onPress={goBackToApp} />
     ) : (
       <Button label="홈으로" onPress={goHome} />
     )
@@ -92,11 +91,6 @@ export default function Done() {
         <T style={styles.logo}>
           하고봐<T style={[styles.logo, { color: colors.red }]}>.</T>
         </T>
-        {!fresh && (
-          <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={closeScreen} hitSlop={10}>
-            <Ionicons name="close" size={24} color="rgba(247,247,243,0.7)" />
-          </Pressable>
-        )}
       </Row>
 
       {/* The workout, centred: what was done and the time it bought. */}
@@ -104,7 +98,7 @@ export default function Done() {
         <T style={styles.kind}>
           {EXERCISE_LABEL[record.exercise]} <T style={styles.when}>· {formatWhen(record.at)}</T>
         </T>
-        <T style={styles.reps}>
+        <T maxFontSizeMultiplier={1} style={styles.reps}>
           {record.reps}
           <T style={styles.repsUnit}> 회</T>
         </T>
@@ -125,7 +119,6 @@ export default function Done() {
       </Row>
 
       <Pressable accessibilityRole="button" onPress={share} hitSlop={8} style={styles.share}>
-        <Ionicons name="share-outline" size={16} color="rgba(247,247,243,0.85)" />
         <T style={styles.shareText}>친구에게 자랑하기</T>
       </Pressable>
       {shareNote ? <T style={[styles.note, { textAlign: 'center' }]}>{shareNote}</T> : null}
@@ -136,16 +129,16 @@ export default function Done() {
 const styles = StyleSheet.create({
   logo: { color: colors.paper, fontSize: 20, fontWeight: '900' },
   main: { flex: 1, justifyContent: 'center', paddingBottom: 32 },
-  kind: { color: 'rgba(247,247,243,0.85)', fontSize: 18, fontWeight: '700' },
-  when: { color: 'rgba(247,247,243,0.45)', fontSize: 15, fontWeight: '600' },
+  kind: { color: 'rgba(255,255,255,0.85)', fontSize: 18, fontWeight: '700' },
+  when: { color: 'rgba(255,255,255,0.45)', fontSize: 15, fontWeight: '600' },
   reps: { color: colors.paper, fontSize: 104, fontWeight: '800', letterSpacing: -4, lineHeight: 108, marginTop: 4 },
-  repsUnit: { color: 'rgba(247,247,243,0.55)', fontSize: 32, fontWeight: '700', letterSpacing: 0 },
+  repsUnit: { color: 'rgba(255,255,255,0.55)', fontSize: 32, fontWeight: '700', letterSpacing: 0 },
   gain: { color: '#FF6B6F', fontSize: 22, fontWeight: '800', marginTop: -4 },
-  note: { color: 'rgba(247,247,243,0.6)', fontSize: 12, marginTop: 8 },
-  stats: { paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(247,247,243,0.18)' },
-  divider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: 'rgba(247,247,243,0.18)' },
-  statLabel: { color: 'rgba(247,247,243,0.5)', fontSize: 13, fontWeight: '600' },
+  note: { color: 'rgba(255,255,255,0.6)', fontSize: 12, marginTop: 8 },
+  stats: { paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.18)' },
+  divider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.18)' },
+  statLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 13, fontWeight: '600' },
   statValue: { color: colors.paper, fontSize: 22, fontWeight: '800', marginTop: 4 },
   share: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 20, paddingVertical: 10 },
-  shareText: { fontWeight: '700', fontSize: 15, color: 'rgba(247,247,243,0.85)' },
+  shareText: { fontWeight: '700', fontSize: 15, color: 'rgba(255,255,255,0.85)' },
 });
