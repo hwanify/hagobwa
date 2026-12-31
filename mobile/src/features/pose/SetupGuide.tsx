@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import {  Image, Modal, Pressable, StyleSheet, View  } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Muted, T } from '@/components/ui';
