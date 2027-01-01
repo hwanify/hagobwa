@@ -59,7 +59,13 @@ const LOOK = [
   // Less common states, where a number on screen is most likely to be wrong.
   ['workout-squat', '/workout?cam=setup', '스쿼트'], ['workout-capped', '/workout?cam=photo&n=42', '', 'capped'], ['workout-full', '/workout?cam=photo&n=12', '', 'full'],
   ['done-capped', '/done?id=w0&fresh=1&added=600', '', 'capped'], ['done-lapsed', '/done?id=w6', '', 'lapsed'], ['home-full', '/', '', 'full'], ['home-lapsed', '/', '', 'lapsed'],
+  // Lock hours (shown once turned on in the hidden test tools): the row, outside and inside the period with nothing charged, and the sheet.
+  ['lock-hours', '/lock', '', 'hours'], ['lock-hours-outside', '/lock', '', 'hoursOut'], ['lock-hours-inside', '/lock', '', 'hoursIn'],
+  ['home-hours-outside', '/', '', 'hoursOut'], ['lock-hours-sheet', '/lock', '잠그는 시간', 'hoursNight'],
 ];
+// Whole-hour periods around now: one that holds this moment and one that starts three hours from now.
+const hour = new Date(now).getHours(); const at = (h) => ((hour + h + 24) % 24) * 60;
+const none = { balanceSec: 0, workouts, usage, emergency: { day: '', used: 0 }, session: null };
 const STATES = {
   empty: { bank: { balanceSec: 0, workouts: [], usage: {}, emergency: { day: '', used: 0 }, session: null } },
   locked: { bank: { balanceSec: 0, workouts, usage, emergency: { day: '', used: 0 }, session: null } },
@@ -67,6 +73,10 @@ const STATES = {
   nosquat: { guideSeen: ['pushup'] },
   capped: { goalHours: 1, bank: { balanceSec: 3000, workouts, usage, emergency: { day: '', used: 0 }, session: null } }, // room for 10 more minutes
   full: { bank: { balanceSec: 7200, workouts, usage, emergency: { day: '', used: 0 }, session: null } },
+  hours: { labs: true },
+  hoursOut: { labs: true, lockHours: { on: true, start: at(3), end: at(11) }, bank: none },
+  hoursIn: { labs: true, lockHours: { on: true, start: at(-1), end: at(2) }, bank: none },
+  hoursNight: { labs: true, lockHours: { on: true, start: 22 * 60, end: 7 * 60 } },
   lapsed: { bank: { balanceSec: 300, workouts: workouts.filter((w) => now - w.at > 5 * day), usage: {}, emergency: { day: '', used: 0 }, session: null } }, // nothing for five days
 };
 
