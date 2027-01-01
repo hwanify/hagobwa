@@ -96,7 +96,10 @@ export default function Workout() {
 
   // What the button will really add: the reps' worth, but no more than the bank has room for.
   const worth = earnedSeconds(exercise, count, difficulty);
-  const gainPreview = Math.floor(Math.min(worth, Math.max(0, capFor(goalHours) - balanceSec)) / 60) * 60;
+  const room = Math.max(0, capFor(goalHours) - balanceSec);
+  const gainPreview = Math.floor(Math.min(worth, room) / 60) * 60;
+  // With the bank full the workout is still kept (today's count, the streak), but adds no time.
+  const full = room < 60;
 
   // Counted reps are only kept by charging: ask before throwing them away.
   const close = () => {
@@ -157,7 +160,7 @@ export default function Workout() {
           <Button
             style={{ flex: 1 }}
             onDark
-            label={gainPreview > 0 ? `${formatDuration(gainPreview)} 충전하기` : '충전하기'}
+            label={gainPreview > 0 ? `${formatDuration(gainPreview)} 충전하기` : full ? '기록하기' : '충전하기'}
             onPress={finish}
             disabled={worth === 0}
           />
