@@ -22,19 +22,27 @@ function serve(root, port) {
 const APP = 'http://localhost:8092', PAGES = 'http://localhost:8093';
 
 // A month of use ending today: 23 push-ups a minute ago, 23 minutes in the bank, a 12-day streak.
-const day = 86400e3, now = Date.now(); const workouts = []; const usage = {};
+const day = 86400e3, now = Date.now();
 const skip = new Set([12, 13, 19, 25]);
 const reps = [23, 31, 18, 42, 27, 55, 36, 22, 48, 15, 33, 26, 0, 0, 38, 52, 19, 29, 44, 0, 35, 24, 57, 16, 41, 0, 28, 37, 21, 46, 32];
-for (let d = 0; d < 31; d++) {
-  if (skip.has(d)) continue;
-  workouts.push({ id: 'w' + d, at: now - d * day - (d ? 3600e3 : 60e3), exercise: 'pushup', reps: reps[d], earnedSec: reps[d] * 60 });
-  if (d % 4 === 2) workouts.push({ id: 's' + d, at: now - d * day - 7200e3, exercise: 'squat', reps: 20, earnedSec: 600 });
-  if (d) usage[new Date(now - d * day).toISOString().slice(0, 10)] = { a: Math.round(reps[d] * 54) };
-}
-const seed = (patch = {}) => JSON.stringify({ version: 1, state: {
+const history = (now) => {
+  const workouts = []; const usage = {};
+  for (let d = 0; d < 31; d++) {
+    if (skip.has(d)) continue;
+    workouts.push({ id: 'w' + d, at: now - d * day - (d ? 3600e3 : 60e3), exercise: 'pushup', reps: reps[d], earnedSec: reps[d] * 60 });
+    if (d % 4 === 2) workouts.push({ id: 's' + d, at: now - d * day - 7200e3, exercise: 'squat', reps: 20, earnedSec: 600 });
+    if (d) usage[new Date(now - d * day).toISOString().slice(0, 10)] = { a: Math.round(reps[d] * 54) };
+  }
+  return { workouts, usage };
+};
+const { workouts, usage } = history(now);
+const seed = (patch = {}, at = now) => JSON.stringify({ version: 1, state: {
   onboarded: true, goalHours: 2, lockedApps: [], difficulty: 'normal', sound: true, guideSeen: ['pushup', 'squat'],
-  bank: { balanceSec: 1380, workouts, usage, emergency: { day: '', used: 0 }, session: null },
-  blockerSince: 0, blockerCharged: 0, blockerUntil: -1, firstOpenedAt: now - 40 * day, ...patch } });
+  bank: { balanceSec: 1380, ...history(at), emergency: { day: '', used: 0 }, session: null },
+  blockerSince: 0, blockerCharged: 0, blockerUntil: -1, firstOpenedAt: at - 40 * day, ...patch } });
+// The month calendar in store picture 5 is nearly empty early in a month, so that one screen is
+// always taken as if on the last day of a month. (Only that one: a stopped clock also stops animations.)
+const STORE_DAY = new Date(2026, 11, 31, 9, 37).getTime();
 
 const SCREENS = {
   home: [APP + '/'], workout: [APP + '/workout?cam=photo&n=23'], lock: [PAGES + '/shield.html'],
@@ -83,11 +91,12 @@ const STATES = {
 (async () => {
   const servers = [serve(path.join(WORK, 'web'), 8092), serve(path.join(WORK, 'pages'), 8093)];
   const b = await chromium.launch();
-  const screen = async (file, [url, tap], { scale = 3, w = 390, h = 844, insets = [59, 34], state = seed(), jpeg } = {}) => {
+  const screen = async (file, [url, tap], { scale = 3, w = 390, h = 844, insets = [59, 34], state = seed(), jpeg, clock } = {}) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale }); const p = await ctx.newPage();
     const cdp = await ctx.newCDPSession(p);
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: insets[0], topMax: insets[0], bottom: insets[1], bottomMax: insets[1] } });
     if (state) await p.addInitScript((s) => localStorage.setItem('hagobwa-v1', s), state);
+    if (clock) await p.clock.setFixedTime(clock);
     p.on('pageerror', (e) => console.log('pageerror', file, e.message.slice(0, 160)));
     await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(1800);
     if (tap) { await p.getByText(tap, { exact: true }).last().click(); await p.waitForTimeout(500); }
@@ -104,7 +113,7 @@ const STATES = {
 
   if (mode === 'store') {
     fs.mkdirSync(path.join(STORE, '6.3'), { recursive: true });
-    await Promise.all(Object.entries(SCREENS).map(([n, s]) => screen(`${raw}/${n}.png`, s)));
+    await Promise.all(Object.entries(SCREENS).map(([n, s]) => screen(`${raw}/${n}.png`, s, n === 'stats' ? { state: seed({}, STORE_DAY), clock: STORE_DAY } : {})));
     const frame = (f, w, h, dir) => {
       const q = new URLSearchParams({ img: f.img, t: f.t, ...(f.bg && { bg: f.bg }), ...(f.fg && { fg: f.fg }), ...(f.bar && { bar: f.bar }), ...(w !== 440 && { z: String(w / 440) }) });
       return page(`${dir}/store-${f.n}.png`, `${PAGES}/frame.html?${q}`, w, h, 3);
