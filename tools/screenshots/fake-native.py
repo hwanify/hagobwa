@@ -37,6 +37,10 @@ sub('src/features/lock/LockPicker.tsx', [
         "['YouTube', 'Instagram', 'TikTok', 'Netflix'].map((t) => ({ kind: 'app' as const, token: t }));",
     ),
     (
+        'const [saving, setSaving] = useState(false);',
+        "const [saving, setSaving] = useState(() => location.search.includes('saving'));",
+    ),
+    (
         "import { DeviceActivitySelectionSheetView } from 'react-native-device-activity';",
         'const DeviceActivitySelectionSheetView = (() => null) as any;',
     ),

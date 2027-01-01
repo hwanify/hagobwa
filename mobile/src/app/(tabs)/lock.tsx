@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppTile, Button, Divider, H1, Muted, Row, Screen, T, Tap, Toggle } from '@/components/ui';
 import { LOCKABLE_APPS, type AppId } from '@/core/apps';
@@ -27,7 +27,7 @@ export default function Lock() {
 
   const footer =
     native && count === 0 ? (
-      <Button label="잠글 앱 고르기" onPress={() => void picker.open()} disabled={picker.saving} />
+      <Button label="잠글 앱 고르기" onPress={() => void picker.open()} loading={picker.saving} />
     ) : off ? (
       // Leads to iOS's permission prompt, so the label stays neutral (App Review 5.1.1(iv)).
       <Button label="계속" onPress={() => void turnAccessOn()} />
@@ -42,9 +42,11 @@ export default function Lock() {
     <Screen edges={['top']} footer={footer}>
       <Row style={{ justifyContent: 'space-between', marginTop: 8 }}>
         <H1>잠근 앱</H1>
-        {native && count > 0 && (
-          <Tap onPress={() => void picker.open()} hitSlop={12} disabled={picker.saving}>
-            <T style={{ fontSize: 16, fontWeight: '700', color: picker.saving ? colors.mute : colors.ink }}>편집</T>
+        {/* The picker's result lands a moment after it closes: say so where "편집" was tapped. */}
+        {native && count > 0 && picker.saving && <ActivityIndicator accessibilityLabel="반영하는 중" color={colors.mute} />}
+        {native && count > 0 && !picker.saving && (
+          <Tap onPress={() => void picker.open()} hitSlop={12}>
+            <T style={{ fontSize: 16, fontWeight: '700' }}>편집</T>
           </Tap>
         )}
       </Row>
@@ -59,7 +61,9 @@ export default function Lock() {
       </Muted>
 
       {native ? (
-        <LockedAppList />
+        <View style={picker.saving && { opacity: 0.35 }}>
+          <LockedAppList />
+        </View>
       ) : (
         LOCKABLE_APPS.map((a, i) => (
           <View key={a.id}>

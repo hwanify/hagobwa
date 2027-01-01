@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
@@ -152,6 +153,7 @@ export function Button({
   onPress,
   variant = 'primary',
   disabled,
+  loading,
   onDark,
   style,
 }: {
@@ -159,17 +161,20 @@ export function Button({
   onPress: () => void;
   variant?: 'primary' | 'quiet' | 'ink' | 'paper' | 'ghost';
   disabled?: boolean;
+  /** Work is under way: a spinner in place of the label, and no taps. */
+  loading?: boolean;
   /** Sits on a dark screen (changes how a disabled button looks). */
   onDark?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const v = !disabled ? BUTTON[variant] : variant === 'ghost' ? { bg: 'transparent', fg: colors.faint } : onDark ? BUTTON_OFF.dark : BUTTON_OFF.light;
+  const v = !disabled || loading ? BUTTON[variant] : variant === 'ghost' ? { bg: 'transparent', fg: colors.faint } : onDark ? BUTTON_OFF.dark : BUTTON_OFF.light;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       onPress={onPress}
-      disabled={disabled}
+      disabled={disabled || loading}
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: v.bg },
@@ -178,7 +183,9 @@ export function Button({
         style,
       ]}
     >
-      <T style={[styles.buttonText, { color: v.fg }, variant === 'ghost' && { fontSize: 15 }]}>{label}</T>
+      {/* The label keeps its place under the spinner, so the button doesn't change size. */}
+      <T style={[styles.buttonText, { color: v.fg }, variant === 'ghost' && { fontSize: 15 }, loading && { opacity: 0 }]}>{label}</T>
+      {loading && <ActivityIndicator color={v.fg} style={styles.buttonSpinner} />}
     </Pressable>
   );
 }
@@ -354,6 +361,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   buttonText: { fontSize: 16, fontWeight: '700' },
+  buttonSpinner: { position: 'absolute', alignSelf: 'center' },
   ghost: { paddingVertical: 10, minHeight: GHOST_HEIGHT },
   segment: { flexDirection: 'row', backgroundColor: colors.dim, borderRadius: 12, padding: 3 },
   segmentItem: { alignItems: 'center', paddingVertical: 8, borderRadius: 9 },

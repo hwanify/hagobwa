@@ -53,7 +53,7 @@ const LOOK = [
   ['home', '/'], ['home-locked', '/', '', 'locked'], ['home-new', '/?picked=0', '', 'empty'], ['home-off', '/?off'],
   ['lock', '/lock'], ['lock-locked', '/lock', '', 'locked'], ['lock-none', '/lock?picked=0'], ['lock-off', '/lock?off'],
   ['stats-today', '/stats'], ['stats-new', '/stats', '', 'empty'], ['stats-week', '/stats', '이번 주'], ['stats-month', '/stats', '이번 달'], ['stats-all', '/stats', '전체'],
-  ['settings', '/settings'], ['guide', '/workout?cam=setup', '', 'noguide'], ['guide-squat', '/workout?cam=setup', '스쿼트', 'nosquat'],
+  ['lock-saving', '/lock?saving'], ['onboarding-saving', '/onboarding?picked=0&saving', '', 'fresh'], ['settings', '/settings'], ['guide', '/workout?cam=setup', '', 'noguide'], ['guide-squat', '/workout?cam=setup', '스쿼트', 'nosquat'],
   ['workout-setup', '/workout?cam=setup'], ['workout-count', '/workout?cam=photo&n=23'], ['workout-loading', '/workout?cam=loading'],
   ['workout-denied', '/workout?cam=denied'], ['workout-offline', '/workout?cam=offline'], ['done', '/done?id=w0&fresh=1&added=1380'], ['done-record', '/done?id=w3'],
   // Less common states, where a number on screen is most likely to be wrong.

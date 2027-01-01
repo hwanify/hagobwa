@@ -38,11 +38,11 @@ export default function Onboarding() {
       footer={
         <>
           {picked ? (
-            <Button label={`${picker.count}개 잠그고 시작하기`} onPress={finish} disabled={picker.saving} />
+            <Button label={`${picker.count}개 잠그고 시작하기`} onPress={finish} loading={picker.saving} />
           ) : (
-            <Button label="계속" onPress={native ? () => void pick() : finish} disabled={picker.saving} />
+            <Button label="계속" onPress={native ? () => void pick() : finish} loading={picker.saving} />
           )}
-          {picked && <Button variant="ghost" label="다시 고르기" onPress={() => void pick()} />}
+          {picked && <Button variant="ghost" label="다시 고르기" onPress={() => void pick()} disabled={picker.saving} />}
           {skippable && <Button variant="ghost" label="나중에 고르기" onPress={finish} />}
         </>
       }
