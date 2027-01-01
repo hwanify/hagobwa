@@ -20,7 +20,7 @@ export type PlusFeature = 'exercises' | 'schedule' | 'app-rates' | 'report' | 'w
 
 export const PLUS_FEATURES: Record<PlusFeature, string> = {
   exercises: '운동 추가 (런지, 플랭크, 버피)',
-  schedule: '잠금 시간표 (밤에는 충전해도 안 열리게)',
+  schedule: '잠그는 시간 (정한 시간에만 잠그기)',
   'app-rates': '앱마다 다른 충전 비율 (쇼츠는 더 비싸게)',
   report: '주간 리포트와 자세한 기록',
   widget: '홈·잠금 화면 위젯 (남은 시간)',

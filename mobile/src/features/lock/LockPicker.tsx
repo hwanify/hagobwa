@@ -93,10 +93,13 @@ export function useRemovalBlock(): 'locked' | 'emergency' | null {
   return removalBlock(bank, now);
 }
 
-/** Say why nothing was taken off the list (or why a reset, which lifts every lock, is refused). */
-export function tellRemovalBlocked(why: 'locked' | 'emergency', what: '뺄' | '초기화할' = '뺄'): void {
+/**
+ * Say why nothing was taken off the list. The same rule covers a reset (it lifts every lock)
+ * and shorter lock hours.
+ */
+export function tellRemovalBlocked(why: 'locked' | 'emergency', what: '뺄' | '초기화할' | '줄일' = '뺄'): void {
   if (why === 'emergency') ask(`비상 열기를 쓴 날에는 ${what} 수 없어요`, '내일 다시 해 주세요.', [{ text: '확인' }]);
-  else ask(`잠겨 있을 때는 ${what} 수 없어요`, '운동하고 나서 다시 해 주세요.', [{ text: '확인' }]);
+  else ask(`충전한 시간이 있어야 ${what} 수 있어요`, '운동하고 나서 다시 해 주세요.', [{ text: '확인' }]);
 }
 
 /** True when at least one app is picked. */

@@ -101,6 +101,9 @@ export default function Settings() {
       {dev && (
         <Button variant="ghost" label="테스트: 남은 시간 0으로" disabled={s.bank.balanceSec <= 0} onPress={s.clearBalance} />
       )}
+      {dev && (
+        <Button variant="ghost" label={s.labs ? '테스트: 잠그는 시간 숨기기' : '테스트: 잠그는 시간 보이기'} onPress={() => s.updateSettings({ labs: !s.labs })} />
+      )}
       {dev && blocker.kind === 'ios-screentime' && (
         <Muted style={{ fontSize: 11 }}>
           {blocker.diagnose()}

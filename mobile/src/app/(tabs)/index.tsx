@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppTile, BigNum, Button, Chevron, Divider, GHOST_HEIGHT, ListRow, Muted, Num, Ring, Row, Screen, T, Tap } from '@/components/ui';
 import { appById, type AppId } from '@/core/apps';
 import { formatDuration, minutesOf } from '@/core/format';
+import { inLockTime } from '@/core/lockHours';
 import { capFor, emergencyLeft, streakDays, todayReps } from '@/core/timebank';
 import { takeCharge } from '@/features/charge/chargeAnim';
 import { EmergencyUnlock } from '@/features/lock/EmergencyUnlock';
@@ -54,7 +55,9 @@ export default function Home() {
   const count = native ? picked : demoLocked;
   // Picked apps that Screen Time isn't locking: don't claim they are.
   const off = useAccessOff() && count > 0;
-  const emergency = native && balance < 60 && count > 0 && !off && emergencyLeft(bank, now) > 0;
+  // Lock hours: outside the daily period nothing is locked, so there is nothing to open.
+  const lockTime = inLockTime(useAppStore((s) => s.lockHours), now);
+  const emergency = native && lockTime && balance < 60 && count > 0 && !off && emergencyLeft(bank, now) > 0;
 
   return (
     <Screen
@@ -81,7 +84,7 @@ export default function Home() {
           {fill ? (
             <Num style={[styles.caption, { color: colors.red }]}>+{formatDuration(fill.addedSec)}</Num>
           ) : (
-            <Muted style={styles.caption}>{count === 0 || off ? '충전한 시간' : balance >= 60 ? '쓸 수 있어요' : '잠겨 있어요'}</Muted>
+            <Muted style={styles.caption}>{count === 0 || off || !lockTime ? '충전한 시간' : balance >= 60 ? '쓸 수 있어요' : '잠겨 있어요'}</Muted>
           )}
         </Ring>
         {/* Always takes its line, so the ring doesn't move after the day's first set. */}

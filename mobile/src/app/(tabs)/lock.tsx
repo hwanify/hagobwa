@@ -1,14 +1,18 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { AppTile, Button, Divider, H1, Muted, Row, Screen, T, Tap, Toggle } from '@/components/ui';
+import { AppTile, Button, Chevron, Divider, H1, ListRow, Muted, Row, Screen, T, Tap, Toggle } from '@/components/ui';
 import { LOCKABLE_APPS, type AppId } from '@/core/apps';
 import { formatDuration } from '@/core/format';
+import { clockLabel, hoursLabel, inLockTime } from '@/core/lockHours';
+import { hasPlusFeature } from '@/core/plan';
 import { EmergencyUnlock } from '@/features/lock/EmergencyUnlock';
 import { LockedAppList } from '@/features/lock/LockedAppList';
+import { LockHoursSheet } from '@/features/lock/LockHoursSheet';
 import { turnAccessOn, useAccessOff, useLockPicker, useRemovalBlock } from '@/features/lock/LockPicker';
 import { blocker } from '@/platform/blocker';
-import { useAppStore } from '@/store/app-store';
+import { useAppStore, useNow } from '@/store/app-store';
 import { colors } from '@/theme';
 
 /** The locked apps: which ones, whether they open right now, and editing. */
@@ -22,6 +26,13 @@ export default function Lock() {
   const update = useAppStore((s) => s.updateSettings);
   const count = native ? picker.count : lockedApps.length;
   const open = balance >= 60;
+  // Lock hours: outside the daily period nothing is locked, whatever the balance.
+  const hours = useAppStore((s) => s.lockHours);
+  const now = useNow(30_000);
+  const lockTime = inLockTime(hours, now);
+  const [hoursOpen, setHoursOpen] = useState(false);
+  // Still being tried on a real phone: shown once turned on in the hidden test tools (or already in use).
+  const showHours = useAppStore((s) => s.labs) || hours.on;
   const off = useAccessOff() && count > 0;
 
   const toggle = (id: AppId) =>
@@ -33,7 +44,7 @@ export default function Lock() {
     ) : off ? (
       // Leads to iOS's permission prompt, so the label stays neutral (App Review 5.1.1(iv)).
       <Button label="계속" onPress={() => void turnAccessOn()} />
-    ) : !open && count > 0 ? (
+    ) : !open && lockTime && count > 0 ? (
       <>
         <Button label="운동하기" onPress={() => router.push('/workout')} />
         <EmergencyUnlock />
@@ -57,9 +68,11 @@ export default function Lock() {
           ? '아직 없어요'
           : off
             ? '스크린타임이 꺼져 있어 잠기지 않아요'
-            : open
-              ? `${formatDuration(Math.floor(balance / 60) * 60)} 쓸 수 있어요`
-              : '지금은 잠겨 있어요'}
+            : !lockTime
+              ? `${clockLabel(hours.start)}부터 잠겨요`
+              : open
+                ? `${formatDuration(Math.floor(balance / 60) * 60)} 쓸 수 있어요`
+                : '지금은 잠겨 있어요'}
       </Muted>
 
       {native ? (
@@ -78,6 +91,21 @@ export default function Lock() {
           </View>
         ))
       )}
+      {native && count > 0 && showHours && hasPlusFeature('schedule') && (
+        <View style={styles.hours}>
+          <ListRow
+            label="잠그는 시간"
+            onPress={() => setHoursOpen(true)}
+            right={
+              <Row style={{ gap: 6 }}>
+                <Muted>{hoursLabel(hours)}</Muted>
+                <Chevron />
+              </Row>
+            }
+          />
+        </View>
+      )}
+      <LockHoursSheet visible={hoursOpen} onClose={() => setHoursOpen(false)} />
       {picker.element}
     </Screen>
   );
@@ -86,4 +114,5 @@ export default function Lock() {
 const styles = StyleSheet.create({
   state: { fontSize: 15, marginTop: 2, marginBottom: 20 },
   appRow: { gap: 12, paddingVertical: 10 },
+  hours: { marginTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
 });

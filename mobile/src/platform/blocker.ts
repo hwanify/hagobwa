@@ -3,6 +3,7 @@ import * as Updates from 'expo-updates';
 import { Platform } from 'react-native';
 import * as ScreenTime from 'react-native-device-activity';
 
+import { currentPeriod, overnight, type LockHours } from '@/core/lockHours';
 import { usageCheckpoints } from '@/core/timebank';
 
 
@@ -22,6 +23,8 @@ import { usageCheckpoints } from '@/core/timebank';
  *                        charge used minutes against the balance (see usedSecondsSince).
  *  - midnight         -> iOS resets usage counters, so the apps are shielded again until the
  *                        app is opened and re-syncs the remaining balance.
+ *
+ * With lock hours on (core/lockHours) all of that only holds during the daily period; see setHours.
  */
 export interface AppBlocker {
   readonly kind: 'simulated' | 'ios-screentime';
@@ -37,8 +40,9 @@ export interface AppBlocker {
   /**
    * Shield or unshield to match the balance. `reps10` = push-ups that earn 10 minutes.
    * Returns when the usage window ends (0 = no window running).
+   * `hours`: lock only during that daily period (off or missing = around the clock).
    */
-  apply(balanceSec: number, reps10?: number): Promise<number>;
+  apply(balanceSec: number, reps10?: number, hours?: LockHours): Promise<number>;
   /** One-line status for bug reports (empty when simulated). */
   diagnose(): string;
   /** Usage events iOS has reported for the current window (diagnostics). */
@@ -217,6 +221,105 @@ async function startGuard(token: string): Promise<number> {
   return end;
 }
 
+/* ---------- Lock hours ---------- */
+
+let hoursRefused = false;
+/** True when the last apply asked for lock hours and iOS refused the schedule (locked around the clock instead). */
+export function lockHoursRefused(): boolean {
+  return hoursRefused;
+}
+
+// No underscores in these names either (see EVENT_PREFIX).
+const HOURS_A = 'hagobwa.hoursA';
+const HOURS_B = 'hagobwa.hoursB';
+/** Which schedule is running ("start-end-selection"), so an unchanged one isn't restarted. */
+const HOURS_KEY = 'hagobwaHours';
+const HOURS_GUARD = `e${EMERGENCY_MIN}`;
+
+type Actions = Parameters<typeof ScreenTime.configureActions>[0]['actions'];
+
+function hoursRunning(): string | undefined {
+  try {
+    return ScreenTime.userDefaultsGet<string>(HOURS_KEY) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function setHoursActions(name: string, start: Actions, end: Actions, guard: Actions) {
+  ScreenTime.configureActions({ activityName: name, callbackName: 'intervalDidStart', actions: start });
+  ScreenTime.configureActions({ activityName: name, callbackName: 'intervalDidEnd', actions: end });
+  ScreenTime.configureActions({ activityName: name, callbackName: 'eventDidReachThreshold', eventName: HOURS_GUARD, actions: guard });
+}
+
+/** Stop the daily schedule. Its actions are emptied first, because stopping reports intervalDidEnd. */
+function clearHours() {
+  for (const name of [HOURS_A, HOURS_B]) setHoursActions(name, [], [], []);
+  ScreenTime.stopMonitoring([HOURS_A, HOURS_B]);
+  ScreenTime.userDefaultsRemove(HOURS_KEY);
+}
+
+function shortHash(text: string): string {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+/**
+ * Lock hours: a schedule that repeats every day and acts by itself while 하고봐 is closed.
+ *  - period starts -> shield the picked apps (skipped until `blockAfter`: the period that is
+ *                     running, or the next one when charged time is waiting for it).
+ *  - period ends   -> stop the usage monitor and lift the shield, so nothing is locked or
+ *                     charged until the next period. (`endAfter` ignores the intervalDidEnd
+ *                     that stopping a monitor reports.)
+ *  - 5 min of use  -> shield again. Only matters after an emergency unlock in a period where
+ *                     nothing else is counting; skipped until `guardAfter` while charged time
+ *                     is being used.
+ * From the second period on the apps start shielded whatever the balance: the extension can't
+ * know how much of it the last period used. Opening 하고봐 applies what is left.
+ *
+ * A period past midnight is two schedules (start to 23:59:59, 00:00 to end), each inside one day.
+ * Returns false when iOS refused the schedule; the caller then locks around the clock.
+ */
+async function setHours(h: LockHours, token: string, plan: { blockAfter: number; guardAfter: number; endAfter: number }): Promise<boolean> {
+  const block = (after: number): Actions => [
+    { type: 'blockSelection', familyActivitySelectionId: SELECTION_ID, ...(after > 0 ? { neverTriggerBefore: new Date(after) } : {}) },
+  ];
+  const open: Actions = [
+    { type: 'stopMonitoring', activityNames: [ACTIVITY], neverTriggerBefore: new Date(plan.endAfter) },
+    { type: 'unblockSelection', familyActivitySelectionId: SELECTION_ID, neverTriggerBefore: new Date(plan.endAfter) },
+  ];
+  const split = overnight(h) && h.end > 0;
+  const signature = `${h.start}-${h.end}-${shortHash(token)}`;
+  const running =
+    hoursRunning() === signature &&
+    safe(() => {
+      const names = ScreenTime.getActivities();
+      return names.includes(HOURS_A) && (!split || names.includes(HOURS_B));
+    }, false);
+  if (!running) clearHours();
+  // Actions before monitoring starts, so a callback that arrives right away already finds them.
+  setHoursActions(HOURS_A, block(plan.blockAfter), split ? [] : open, block(plan.guardAfter));
+  if (split) setHoursActions(HOURS_B, [], open, block(plan.guardAfter));
+  if (running) return true;
+
+  const guard = [{ eventName: HOURS_GUARD, familyActivitySelection: token, threshold: { minute: EMERGENCY_MIN }, includesPastActivity: false }];
+  const clock = (m: number) => ({ hour: Math.floor(m / 60), minute: m % 60, second: 0 });
+  try {
+    await ScreenTime.startMonitoring(
+      HOURS_A,
+      { intervalStart: clock(h.start), intervalEnd: overnight(h) ? { hour: 23, minute: 59, second: 59 } : clock(h.end), repeats: true },
+      guard,
+    );
+    if (split) await ScreenTime.startMonitoring(HOURS_B, { intervalStart: clock(0), intervalEnd: clock(h.end), repeats: true }, guard);
+    ScreenTime.userDefaultsSet(HOURS_KEY, signature);
+    return true;
+  } catch {
+    clearHours();
+    return false;
+  }
+}
+
 /** Day key of the last emergency unlock (lock screen or app), shared with the extension. */
 export function emergencyDayUsed(): string | undefined {
   try {
@@ -288,7 +391,7 @@ const screenTime: AppBlocker = {
     return maxMin * 60;
   },
 
-  async apply(balanceSec, reps10 = 10) {
+  async apply(balanceSec, reps10 = 10, hours) {
     if (ScreenTime.getAuthorizationStatus() !== ScreenTime.AuthorizationStatus.approved) return 0;
     const token = ScreenTime.getFamilyActivitySelectionId(SELECTION_ID);
     if (token) await ensureShield(reps10, token);
@@ -300,15 +403,35 @@ const screenTime: AppBlocker = {
     monitorUntil = 0;
     monitorMode = 'none';
     rememberMode('none', 0);
-    if (!token || !this.hasSelection()) return 0;
+    const picked = !!token && this.hasSelection();
+    // Lock hours that were on and aren't any more: back to around the clock. (Never on = nothing to do.)
+    if (!(hours?.on && picked) && hoursRunning()) clearHours();
+    if (!token || !picked) return 0;
 
     const marks = usageCheckpoints(balanceSec);
+    // Lock hours: outside the period the apps stay open, and counting waits for the next start.
+    let waitUntil = 0;
+    hoursRefused = false;
+    const period = hours?.on ? currentPeriod(hours, Date.now()) : null;
+    const endAfter = period ? period.end - 120_000 : 0;
+    if (hours && period) {
+      const ok = await setHours(hours, token, {
+        blockAfter: period.inside ? Date.now() + 5 * 60_000 : marks.length > 0 ? period.start + 5 * 60_000 : 0,
+        guardAfter: marks.length > 0 ? period.end : 0,
+        endAfter,
+      });
+      hoursRefused = !ok;
+      if (ok && !period.inside) waitUntil = period.start;
+    }
+
     if (marks.length === 0) {
+      // Nothing charged and the period hasn't started: the schedule shields the apps when it does.
+      if (waitUntil > 0) return 0;
       ScreenTime.blockSelection(selection(), 'hagobwa:empty');
       return startGuard(token);
     }
 
-    const now = Date.now();
+    const now = waitUntil > 0 ? waitUntil : Date.now();
     const last = marks[marks.length - 1];
     ScreenTime.configureActions({
       activityName: ACTIVITY,
@@ -353,6 +476,11 @@ const screenTime: AppBlocker = {
     } catch {
       // iOS refused the long window: fall back to a daily window (re-locks at midnight).
     }
+    if (hours && waitUntil > 0) {
+      // No window that starts later: shield at the start instead. Opening 하고봐 then applies the balance.
+      await setHours(hours, token, { blockAfter: 0, guardAfter: 0, endAfter });
+      return 0;
+    }
     const midnight = new Date(now);
     midnight.setHours(24, 0, 0, 0);
     relockAt(midnight.getTime());
@@ -395,7 +523,7 @@ screenTime.diagnose = () => {
     ? `${mon.mode}${mon.until ? ` ~${new Date(mon.until).getMonth() + 1}/${new Date(mon.until).getDate()} ${String(new Date(mon.until).getHours()).padStart(2, '0')}:${String(new Date(mon.until).getMinutes()).padStart(2, '0')}` : ''}`
     : '기록없음';
   const ota = safe(() => (Updates.updateId ?? 'embedded').slice(0, 8), '?');
-  return `권한 ${auth === 2 ? 'O' : auth} · 선택 ${picked} · 잠금 ${shield} · 모니터 ${monitors}(${monText}) · 마지막잠금변경 ${lastText} · v${ota}`;
+  return `권한 ${auth === 2 ? 'O' : auth} · 선택 ${picked} · 잠금 ${shield} · 모니터 ${monitors}(${monText}) · 시간표 ${hoursRunning() ?? '없음'} · 마지막잠금변경 ${lastText} · v${ota}`;
 };
 
 function pick(): AppBlocker {

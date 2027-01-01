@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { DEFAULT_LOCKED, type AppId } from '@/core/apps';
+import { currentPeriod, DEFAULT_LOCK_HOURS, type LockHours } from '@/core/lockHours';
 import { firstOpenedAtFor } from '@/core/plan';
 import { repsNeeded, type Difficulty, type ExerciseId } from '@/core/rates';
 import {
@@ -19,7 +20,8 @@ import {
   tick,
   type BankState,
 } from '@/core/timebank';
-import { blocker, emergencyDayUsed, markEmergencyDay } from '@/platform/blocker';
+import { ask } from '@/platform/ask';
+import { blocker, emergencyDayUsed, lockHoursRefused, markEmergencyDay } from '@/platform/blocker';
 import { dayKey } from '@/core/dates';
 
 export interface Settings {
@@ -30,6 +32,10 @@ export interface Settings {
   sound: boolean;
   /** Exercises whose camera setup guide was shown. */
   guideSeen: ExerciseId[];
+  /** When the picked apps lock: around the clock (off) or one period a day. */
+  lockHours: LockHours;
+  /** Shows settings that are still being tried on a real phone (turned on in the hidden test tools). */
+  labs: boolean;
 }
 
 interface Actions {
@@ -66,6 +72,8 @@ interface BlockerSync {
   blockerCharged: number;
   /** When the usage window ends (0 = none running, -1 = unknown, e.g. after an update). */
   blockerUntil: number;
+  /** Lock hours: when the period set up by the last sync ends (0 = none). Past it, sync again. */
+  blockerEdge: number;
 }
 
 export type AppState = Settings & { bank: BankState } & BlockerSync & Install & Actions;
@@ -75,6 +83,9 @@ const defaults: Settings & { bank: BankState } & BlockerSync & Install = {
   blockerSince: 0,
   blockerCharged: 0,
   blockerUntil: -1,
+  blockerEdge: 0,
+  lockHours: DEFAULT_LOCK_HOURS,
+  labs: false,
   onboarded: false,
   goalHours: 2,
   lockedApps: DEFAULT_LOCKED,
@@ -99,7 +110,8 @@ export const useAppStore = create<AppState>()(
         set(patch);
         const goalChanged = patch.goalHours !== undefined && patch.goalHours !== before.goalHours;
         const rateChanged = patch.difficulty !== undefined && patch.difficulty !== before.difficulty;
-        if (!goalChanged && !rateChanged) return;
+        const hoursChanged = patch.lockHours !== undefined && patch.lockHours !== before.lockHours;
+        if (!goalChanged && !rateChanged && !hoursChanged) return;
         if (blocker.kind === 'simulated') {
           // A lower maximum also trims what's already saved.
           const cap = capFor(get().goalHours);
@@ -186,8 +198,11 @@ export const useAppStore = create<AppState>()(
       name: 'hagobwa-v1',
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ onboarded, goalHours, lockedApps, difficulty, sound, guideSeen, bank, blockerSince, blockerCharged, blockerUntil, firstOpenedAt }) => ({
+      partialize: ({ onboarded, goalHours, lockedApps, difficulty, sound, guideSeen, lockHours, labs, bank, blockerSince, blockerCharged, blockerUntil, blockerEdge, firstOpenedAt }) => ({
         firstOpenedAt,
+        lockHours,
+        labs,
+        blockerEdge,
         guideSeen,
         blockerSince,
         blockerCharged,
@@ -233,15 +248,25 @@ async function syncOnce({ restart = true }: { restart?: boolean } = {}): Promise
   // Restarting the monitor drops the partial minute in progress, so only restart when the
   // balance changed (charge, emergency, picker) or the usage window is about to end.
   const until = s.blockerUntil ?? -1;
-  const stale = until < 0 || (until > 0 && now > until - 15 * 60_000);
+  // Lock hours: once the period the last sync set up is over, the extension has opened the apps
+  // and stopped counting, and the next period starts shielded. Set up the one that comes next.
+  const edge = s.blockerEdge ?? 0;
+  const stale = until < 0 || (until > 0 && now > until - 15 * 60_000) || (edge > 0 && now >= edge);
   if (!restart && !stale && !trimmed) {
     set({ bank, blockerCharged: Math.max(s.blockerCharged, used) });
     return;
   }
   set({ bank, blockerSince: now, blockerCharged: 0 });
   try {
-    const ends = await blocker.apply(get().onboarded ? bank.balanceSec : 0, repsNeeded(600, 'pushup', get().difficulty));
-    set({ blockerUntil: ends });
+    const hours = get().lockHours;
+    const ends = await blocker.apply(get().onboarded ? bank.balanceSec : 0, repsNeeded(600, 'pushup', get().difficulty), hours);
+    if (hours.on && lockHoursRefused()) {
+      // iOS wouldn't take the schedule, so the apps are locked around the clock: say so instead of showing hours that aren't in force.
+      set({ lockHours: { ...hours, on: false }, blockerUntil: ends, blockerEdge: 0 });
+      ask('잠그는 시간을 적용하지 못했어요', '항상 잠그는 것으로 돌려놨어요.', [{ text: '확인' }]);
+      return;
+    }
+    set({ blockerUntil: ends, blockerEdge: currentPeriod(hours, Date.now())?.end ?? 0 });
   } catch {
     // Screen Time refused (e.g. permission revoked): keep the in-app balance as is.
   }
