@@ -1,7 +1,2 @@
 # url  dest  md5 — downloaded by .github/workflows/fetch-assets.yml and committed
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/92d067e1-2061-4ed5-8c05-16e17829d7b9.jpg mobile/assets/images/guide/pushup-place.jpg d7582c3e8f685708ab935486456c6c23
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/7e3f09da-631a-4f33-8ce4-808633547992.jpg mobile/assets/images/guide/squat-place.jpg 28c359f2adb650c101d2db178632b8b7
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/7f8b98ea-1294-4dad-86f5-e64a5b5e820e.jpg mobile/assets/images/guide/pushup-view.jpg c49b2a1b42465722723b6860659a5ff3
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/f4d91f6c-8088-4877-a4c4-16c4027db9d6.jpg mobile/assets/images/guide/squat-view.jpg 3d2a8ecb0fb0ccf72f29cab05a598e5c
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/f44f24f5-898a-4214-8b5f-a81eed68c8f4.png mobile/assets/images/guide/pushup-outline.png 19b2c5e0ec9cb0d2778c779e921ce255
-https://d2ol7oe51mr4n9.cloudfront.net/user_3KIe2EQruM3xGX69Pqjjc3xacFW/661f1946-986a-4605-a205-c185a5cbf8ea.png mobile/assets/images/guide/squat-outline.png 5a24268f6367e09fdd846dd963b0b53a
+# Nothing to fetch now: the guide pictures are made in the repo (see docs/UX_OVERHAUL.md).

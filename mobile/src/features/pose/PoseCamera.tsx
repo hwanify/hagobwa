@@ -43,7 +43,6 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
   const [problem, setProblem] = useState<CameraProblem>('failed');
   // Setup directions on the camera until counting runs.
   const [guide, setGuide] = useState<Guide | null>(null);
-  const [counting, setCounting] = useState(false);
   // A new number loads the page afresh: a failed download or a crashed page doesn't recover by itself.
   const [page, setPage] = useState(0);
 
@@ -71,7 +70,6 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
       }
     }
     counterRef.current.reset();
-    setCounting(false);
     setGuide(null);
     setReadyRef.current = false;
     inject('window.hagoSetReady && window.hagoSetReady(false)');
@@ -123,7 +121,6 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
         if (u.ready !== setReadyRef.current) {
           // Counting starts (or pauses): the lines turn red (or white), and a tap says "go".
           setReadyRef.current = u.ready;
-          setCounting(u.ready);
           webRef.current?.injectJavaScript(`window.hagoSetReady && window.hagoSetReady(${u.ready});true;`);
           if (u.ready) tapFeedback();
         }
@@ -163,11 +160,9 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
         containerStyle={styles.web}
       />
       <CameraOverlay
-        exercise={exercise}
         status={status}
         problem={problem}
         guide={guide}
-        counting={counting}
         top={top}
         onRetry={() => void start()}
       />

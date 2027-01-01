@@ -36,7 +36,6 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
   const [status, setStatus] = useState<Status>('idle');
   const [problem, setProblem] = useState<CameraProblem>('failed');
   const [guide, setGuide] = useState<Guide | null>(null);
-  const [counting, setCounting] = useState(false);
 
   useEffect(() => {
     onRepRef.current = onRep;
@@ -104,7 +103,6 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
         if (ctx) draw(ctx, canvas, video, lm, exerciseRef.current, now < flashUntil);
         if (now - lastUi > 150) {
           lastUi = now;
-          setCounting(u.ready);
           setGuide(guideFor(exerciseRef.current, u.hint, u.ready));
         }
       };
@@ -140,11 +138,9 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
       <video ref={videoRef} playsInline muted style={mediaStyle} />
       <canvas ref={canvasRef} style={mediaStyle} />
       <CameraOverlay
-        exercise={exercise}
         status={status}
         problem={problem}
         guide={guide}
-        counting={counting}
         top={top}
         onRetry={() => void start()}
       />

@@ -59,7 +59,7 @@ export default function PoseCamera({ exercise, onRep, onStatus, top }: PoseCamer
   useEffect(() => { onStatus?.(status as never); for (let i = 0; i < Number(q.get('n') ?? 0); i++) onRep(); }, []);
   return (<View style={{ flex: 1, backgroundColor: '#6F6A63' }}>
     {cam === 'photo' && <img src="/photo.jpg" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
-    <CameraOverlay exercise={exercise} status={status as never} problem={cam as never} guide={guideFor(exercise, cam === 'setup' ? 'get-ready' : '', cam !== 'setup')} counting={cam === 'run' || cam === 'photo'} top={top} onRetry={() => {}} />
+    <CameraOverlay status={status as never} problem={cam as never} guide={guideFor(exercise, cam === 'setup' ? 'get-ready' : '', cam !== 'setup')} top={top} onRetry={() => {}} />
   </View>);
 }
 ''')
