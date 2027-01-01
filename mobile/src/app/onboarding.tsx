@@ -51,7 +51,7 @@ export default function Onboarding() {
       <Muted style={styles.body}>푸시업 1개에 1분. 다 쓰면 다시 잠겨요.</Muted>
 
       <View style={styles.artWrap}>
-        <Image source={require('../../assets/images/guide/pushup-view.jpg')} style={styles.art} resizeMode="cover" />
+        <Image source={require('../../assets/images/guide/pushup-place.jpg')} style={styles.art} resizeMode="contain" />
       </View>
 
       {denied ? (
