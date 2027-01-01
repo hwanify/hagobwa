@@ -49,6 +49,16 @@ export function capFor(goalHours: number): number {
   return Math.max(1, goalHours) * 3600;
 }
 
+/**
+ * What finishing a workout worth `worthSec` will add, as the button says it: whole minutes, and
+ * no more than the bank has room for. `full`: no room for even a minute, so the workout is only
+ * recorded.
+ */
+export function chargePreview(worthSec: number, balanceSec: number, capSec: number): { gainSec: number; full: boolean } {
+  const room = Math.max(0, capSec - balanceSec);
+  return { gainSec: Math.floor(Math.min(worthSec, room) / 60) * 60, full: room < 60 };
+}
+
 export function creditWorkout(
   state: BankState,
   input: { exercise: ExerciseId; reps: number; difficulty: Difficulty; now: number; capSec: number; id?: string },

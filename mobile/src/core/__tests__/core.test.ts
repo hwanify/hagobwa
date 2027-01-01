@@ -6,6 +6,7 @@ import { measure, RepCounter, type Landmark } from '../repCounter';
 import {
   applyEmergency,
   BankError,
+  chargePreview,
   creditWorkout,
   dailyTotals,
   dayLogs,
@@ -81,6 +82,34 @@ describe('timebank', () => {
     // The record keeps what was really added, so the history adds up to the bank.
     expect(r2.record.earnedSec).toBe(CAP - 600);
     expect(todayReps(r2.state, T0)).toBe(210);
+  });
+
+  it('the charge button promises what finishing really adds', () => {
+    expect(chargePreview(23 * 60, 0, CAP)).toEqual({ gainSec: 23 * 60, full: false });
+    // Ten minutes of room: the button says 10, not 42.
+    expect(chargePreview(42 * 60, CAP - 600, CAP)).toEqual({ gainSec: 600, full: false });
+    // No room for a whole minute: nothing to charge, the workout is only recorded.
+    expect(chargePreview(12 * 60, CAP, CAP)).toEqual({ gainSec: 0, full: true });
+    expect(chargePreview(12 * 60, CAP - 59, CAP)).toEqual({ gainSec: 0, full: true });
+    expect(chargePreview(12 * 60, CAP - 60, CAP)).toEqual({ gainSec: 60, full: false });
+    // Nothing counted yet.
+    expect(chargePreview(0, 0, CAP)).toEqual({ gainSec: 0, full: false });
+    // Never more than the bank takes, and the same to the minute, whatever the balance.
+    for (const balance of [0, 30, 600, CAP - 3600, CAP - 601, CAP - 600, CAP - 90, CAP - 60, CAP - 1, CAP]) {
+      for (const reps of [1, 2, 10, 59, 60, 61, 200]) {
+        for (const exercise of ['pushup', 'squat'] as const) {
+          const worth = earnedSeconds(exercise, reps, 'normal');
+          if (worth === 0) continue;
+          let s = emptyBank();
+          s = { ...s, balanceSec: balance };
+          const real = creditWorkout(s, { exercise, reps, difficulty: 'normal', now: T0, capSec: CAP }).earnedSec;
+          const { gainSec, full } = chargePreview(worth, balance, CAP);
+          expect(gainSec).toBeLessThanOrEqual(real);
+          expect(gainSec).toBe(Math.floor(real / 60) * 60);
+          expect(full).toBe(real < 60);
+        }
+      }
+    }
   });
 
   it('rejects zero-rep workouts', () => {

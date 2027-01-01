@@ -10,7 +10,7 @@ import { Button, Row, Segmented, T, Tap } from '@/components/ui';
 import { formatDuration } from '@/core/format';
 import { withJosa } from '@/core/josa';
 import { earnedSeconds, EXERCISES, type ExerciseId } from '@/core/rates';
-import { capFor } from '@/core/timebank';
+import { capFor, chargePreview } from '@/core/timebank';
 import PoseCamera from '@/features/pose/PoseCamera';
 import SetupGuide from '@/features/pose/SetupGuide';
 import type { CameraStatus } from '@/features/pose/types';
@@ -96,12 +96,10 @@ export default function Workout() {
 
   // What the button will really add: the reps' worth, but no more than the bank has room for.
   const worth = earnedSeconds(exercise, count, difficulty);
-  const room = Math.max(0, capFor(goalHours) - balanceSec);
-  const gainPreview = Math.floor(Math.min(worth, room) / 60) * 60;
   // With the bank full the workout is still kept (today's count, the streak), but adds no time.
-  const full = room < 60;
+  const { gainSec: gainPreview, full } = chargePreview(worth, balanceSec, capFor(goalHours));
 
-  // Counted reps are only kept by charging: ask before throwing them away.
+  // Counted reps are only kept by finishing: ask before throwing them away.
   const close = () => {
     if (count === 0) return leave();
     if (gainPreview > 0) {
