@@ -110,6 +110,13 @@ export default function Workout() {
         { text: '그냥 나가기', style: 'destructive', onPress: leave },
         { text: '충전하고 나가기', onPress: finish },
       ]);
+    } else if (full && worth > 0) {
+      // Nothing to charge with the bank full, but the workout can still be kept.
+      ask(`${count}회 했어요`, '나가기 전에 기록할 수 있어요.', [
+        { text: '계속하기', style: 'cancel' },
+        { text: '그냥 나가기', style: 'destructive', onPress: leave },
+        { text: '기록하고 나가기', onPress: finish },
+      ]);
     } else {
       ask('나갈까요?', `지금까지 한 ${count}회는 사라져요.`, [
         { text: '계속하기', style: 'cancel' },
