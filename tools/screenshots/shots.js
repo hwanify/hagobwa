@@ -66,7 +66,7 @@ const LOOK = [
   ['workout-denied', '/workout?cam=denied'], ['workout-offline', '/workout?cam=offline'], ['done', '/done?id=w0&fresh=1&added=1380'], ['done-record', '/done?id=w3'],
   // Less common states, where a number on screen is most likely to be wrong.
   ['workout-squat', '/workout?cam=setup', '스쿼트'], ['workout-capped', '/workout?cam=photo&n=42', '', 'capped'], ['workout-full', '/workout?cam=photo&n=12', '', 'full'],
-  ['done-capped', '/done?id=w0&fresh=1&added=600', '', 'capped'], ['done-lapsed', '/done?id=w6', '', 'lapsed'], ['home-full', '/', '', 'full'], ['home-lapsed', '/', '', 'lapsed'],
+  ['done-capped', '/done?id=w0&fresh=1&added=600', '', 'capped'], ['done-full', '/done?id=w0&fresh=1&added=0', '', 'full'], ['done-lapsed', '/done?id=w6', '', 'lapsed'], ['home-full', '/', '', 'full'], ['home-lapsed', '/', '', 'lapsed'],
   // Lock hours (shown once turned on in the hidden test tools): the row, outside and inside the period with nothing charged, and the sheet.
   ['lock-hours', '/lock', '', 'hours'], ['lock-hours-outside', '/lock', '', 'hoursOut'], ['lock-hours-inside', '/lock', '', 'hoursIn'],
   ['home-hours-outside', '/', '', 'hoursOut'], ['lock-hours-sheet', '/lock', '잠그는 시간', 'hoursNight'],
