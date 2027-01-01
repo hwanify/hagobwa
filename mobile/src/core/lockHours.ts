@@ -71,6 +71,16 @@ export function stepTime(minute: number, dir: 1 | -1): number {
   return (minute + dir * STEP_MIN + DAY_MIN) % DAY_MIN;
 }
 
+/**
+ * Move the start or the end by one step. The two can't be the same time (that would be no
+ * period at all), so a step that would land on the other one goes past it.
+ */
+export function moveTime(h: LockHours, key: 'start' | 'end', dir: 1 | -1): LockHours {
+  const other = key === 'start' ? h.end : h.start;
+  const next = stepTime(h[key], dir);
+  return { ...h, [key]: next === other ? stepTime(next, dir) : next };
+}
+
 /** "오전 7시", "오후 10시 30분", "자정", "낮 12시" */
 export function clockLabel(minute: number): string {
   const h = Math.floor(minute / 60);

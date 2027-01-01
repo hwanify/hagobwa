@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { clockLabel, currentPeriod, hoursLabel, inLockTime, loosens, overnight, stepTime, type LockHours } from '../lockHours';
+import { clockLabel, currentPeriod, hoursLabel, inLockTime, loosens, moveTime, overnight, stepTime, type LockHours } from '../lockHours';
 
 const at = (h: number, m = 0, day = 10) => new Date(2027, 0, day, h, m, 0, 0).getTime();
 const NIGHT: LockHours = { on: true, start: 22 * 60, end: 7 * 60 };
@@ -68,6 +68,32 @@ describe('lock hours', () => {
     expect(stepTime(23 * 60 + 30, 1)).toBe(0);
     expect(stepTime(0, -1)).toBe(23 * 60 + 30);
     expect(stepTime(7 * 60, 1)).toBe(7 * 60 + 30);
+  });
+
+  it('moving one time never lands on the other', () => {
+    expect(moveTime(NIGHT, 'start', 1)).toEqual({ ...NIGHT, start: 22 * 60 + 30 });
+    expect(moveTime(NIGHT, 'end', -1)).toEqual({ ...NIGHT, end: 6 * 60 + 30 });
+    // One step apart: the step goes past the other time instead of onto it.
+    const close: LockHours = { on: true, start: 22 * 60, end: 22 * 60 + 30 };
+    expect(moveTime(close, 'start', 1)).toEqual({ ...close, start: 23 * 60 });
+    expect(moveTime(close, 'end', -1)).toEqual({ ...close, end: 21 * 60 + 30 });
+    // Also across midnight.
+    const midnight: LockHours = { on: true, start: 23 * 60 + 30, end: 0 };
+    expect(moveTime(midnight, 'start', 1)).toEqual({ ...midnight, start: 30 });
+    expect(moveTime(midnight, 'end', -1)).toEqual({ ...midnight, end: 23 * 60 });
+    // However far either is moved, the two stay apart and on the half hour.
+    for (const key of ['start', 'end'] as const) {
+      for (const dir of [1, -1] as const) {
+        let h = NIGHT;
+        for (let i = 0; i < 100; i++) {
+          h = moveTime(h, key, dir);
+          expect(h.start).not.toBe(h.end);
+          expect(h[key] % 30).toBe(0);
+          expect(h[key]).toBeGreaterThanOrEqual(0);
+          expect(h[key]).toBeLessThan(24 * 60);
+        }
+      }
+    }
   });
 
   it('labels', () => {

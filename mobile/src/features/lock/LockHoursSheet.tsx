@@ -4,7 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Muted, Segmented, T, Tap } from '@/components/ui';
-import { clockLabel, loosens, stepTime, type LockHours } from '@/core/lockHours';
+import { clockLabel, loosens, moveTime, type LockHours } from '@/core/lockHours';
 import { removalBlock } from '@/core/timebank';
 import { useAppStore } from '@/store/app-store';
 import { colors, MAX_WIDTH } from '@/theme';
@@ -31,13 +31,7 @@ export function LockHoursSheet({ visible, onClose }: { visible: boolean; onClose
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  const move = (key: 'start' | 'end', dir: 1 | -1) =>
-    setDraft((d) => {
-      // The two times can't be the same: step past the other one.
-      const other = key === 'start' ? d.end : d.start;
-      const next = stepTime(d[key], dir);
-      return { ...d, [key]: next === other ? stepTime(next, dir) : next };
-    });
+  const move = (key: 'start' | 'end', dir: 1 | -1) => setDraft((d) => moveTime(d, key, dir));
 
   const save = () => {
     const changed = draft.on !== saved.on || (draft.on && (draft.start !== saved.start || draft.end !== saved.end));
