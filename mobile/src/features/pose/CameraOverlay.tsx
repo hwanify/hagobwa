@@ -12,7 +12,7 @@ export type CameraProblem = 'denied' | 'offline' | 'failed';
 
 const PROBLEM: Record<CameraProblem, string> = {
   denied: '카메라가 꺼져 있어요',
-  offline: '인터넷 연결을 확인해 주세요',
+  offline: '인터넷에 연결하지 못했어요',
   failed: '카메라를 켜지 못했어요',
 };
 
