@@ -299,6 +299,18 @@ export function usageCheckpoints(balanceSec: number): number[] {
   return out;
 }
 
+/**
+ * Minutes of use at which to lock again after the balance has run out. The lock screen's
+ * emergency button opens the apps once a day, and by then nothing else is counting: without
+ * these they would stay open until 하고봐 is next opened. One per day of the usage window.
+ */
+export function emergencyGuardMarks(balanceSec: number): number[] {
+  const total = Math.floor(balanceSec / 60);
+  if (total <= 0) return [];
+  const step = EMERGENCY_GRANT_SEC / 60;
+  return Array.from({ length: 7 }, (_, day) => total + (day + 1) * step);
+}
+
 /** Charge minutes the OS reported as used (outside the app) against the balance. */
 export function chargeScreenTime(state: BankState, usedSec: number, now: number): BankState {
   const charged = Math.min(Math.max(0, Math.floor(usedSec)), state.balanceSec);

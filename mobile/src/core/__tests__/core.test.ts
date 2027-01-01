@@ -13,12 +13,14 @@ import {
   exerciseTotals,
   emptyBank,
   EMERGENCY_GRANT_SEC,
+  emergencyGuardMarks,
   endSession,
   removalBlock,
   startSession,
   streakDays,
   tick,
   todayReps,
+  usageCheckpoints,
   weekSeries,
 } from '../timebank';
 import { repLine } from '../voice';
@@ -110,6 +112,15 @@ describe('timebank', () => {
     s = endSession(s, T0 + 61_500);
     expect(s.balanceSec).toBe(300 - 61);
     expect(s.session).toBeNull();
+  });
+
+  it('after the balance runs out, an emergency unlock is locked again 5 minutes of use later', () => {
+    expect(emergencyGuardMarks(0)).toEqual([]);
+    expect(emergencyGuardMarks(59)).toEqual([]);
+    // 23 minutes charged: the first emergency ends at 28 minutes of use, the next day's at 33, ...
+    expect(emergencyGuardMarks(23 * 60)).toEqual([28, 33, 38, 43, 48, 53, 58]);
+    // None of them is a balance checkpoint, so they are never charged.
+    expect(emergencyGuardMarks(23 * 60).some((m) => usageCheckpoints(23 * 60).includes(m))).toBe(false);
   });
 
   it('locked apps come off the list only with earned time', () => {

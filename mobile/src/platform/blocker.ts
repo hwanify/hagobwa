@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import * as ScreenTime from 'react-native-device-activity';
 
 import { currentPeriod, overnight, type LockHours } from '@/core/lockHours';
-import { usageCheckpoints } from '@/core/timebank';
+import { emergencyGuardMarks, usageCheckpoints } from '@/core/timebank';
 
 
 /**
@@ -451,6 +451,23 @@ const screenTime: AppBlocker = {
       threshold: { hour: Math.floor(m / 60), minute: m % 60 },
       includesPastActivity: false,
     }));
+    // Past the end of the balance: lock again 5 minutes of use after an emergency unlock from the
+    // lock screen (same 'e' names as the guard, so they are never charged).
+    const guards = emergencyGuardMarks(balanceSec);
+    for (const g of guards) {
+      ScreenTime.configureActions({
+        activityName: ACTIVITY,
+        callbackName: 'eventDidReachThreshold',
+        eventName: `e${g}`,
+        actions: [{ type: 'blockSelection', familyActivitySelectionId: SELECTION_ID, neverTriggerBefore: new Date(now + g * 60_000 - EARLY_MS) }],
+      });
+    }
+    const guardEvents = guards.map((g) => ({
+      eventName: `e${g}`,
+      familyActivitySelection: token,
+      threshold: { hour: Math.floor(g / 60), minute: g % 60 },
+      includesPastActivity: false,
+    }));
     // When the window really ends, shield again (stopMonitoring above also reports
     // intervalDidEnd, so only honour it near the real end).
     const relockAt = (end: number) =>
@@ -463,11 +480,12 @@ const screenTime: AppBlocker = {
     // One window from now that doesn't reset at midnight, so usage carries across days.
     const end = now + WINDOW_MS;
     if (USE_WEEK_WINDOW) relockAt(end);
-    if (USE_WEEK_WINDOW) try {
+    // With the emergency guards first; if iOS refuses that, the way it was started before them.
+    if (USE_WEEK_WINDOW) for (const set of [[...events, ...guardEvents], events]) try {
       await ScreenTime.startMonitoring(
         ACTIVITY,
         { intervalStart: dateParts(new Date(now)), intervalEnd: dateParts(new Date(end)), repeats: false },
-        events,
+        set,
       );
       monitorUntil = end;
       monitorMode = 'week';
