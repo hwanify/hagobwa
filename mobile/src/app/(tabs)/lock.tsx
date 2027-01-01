@@ -6,7 +6,7 @@ import { LOCKABLE_APPS, type AppId } from '@/core/apps';
 import { formatDuration } from '@/core/format';
 import { EmergencyUnlock } from '@/features/lock/EmergencyUnlock';
 import { LockedAppList } from '@/features/lock/LockedAppList';
-import { turnAccessOn, useAccessOff, useLockPicker } from '@/features/lock/LockPicker';
+import { turnAccessOn, useAccessOff, useLockPicker, useRemovalBlock } from '@/features/lock/LockPicker';
 import { blocker } from '@/platform/blocker';
 import { useAppStore } from '@/store/app-store';
 import { colors } from '@/theme';
@@ -15,7 +15,9 @@ import { colors } from '@/theme';
 export default function Lock() {
   const balance = useAppStore((s) => s.bank.balanceSec);
   const native = blocker.kind === 'ios-screentime';
-  const picker = useLockPicker();
+  const picker = useLockPicker({ keepWhileLocked: true });
+  // While the apps are locked the picker only adds, so the link says so.
+  const addOnly = useRemovalBlock() !== null;
   const lockedApps = useAppStore((s) => s.lockedApps);
   const update = useAppStore((s) => s.updateSettings);
   const count = native ? picker.count : lockedApps.length;
@@ -46,7 +48,7 @@ export default function Lock() {
         {native && count > 0 && picker.saving && <ActivityIndicator accessibilityLabel="반영하는 중" color={colors.mute} />}
         {native && count > 0 && !picker.saving && (
           <Tap onPress={() => void picker.open()} hitSlop={12}>
-            <T style={{ fontSize: 16, fontWeight: '700' }}>편집</T>
+            <T style={{ fontSize: 16, fontWeight: '700' }}>{addOnly ? '추가' : '편집'}</T>
           </Tap>
         )}
       </Row>

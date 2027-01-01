@@ -4,8 +4,10 @@ import * as ScreenTime from 'react-native-device-activity';
 import { DeviceActivitySelectionSheetView } from 'react-native-device-activity';
 import { create } from 'zustand';
 
+import { removalBlock } from '@/core/timebank';
+import { ask } from '@/platform/ask';
 import { blocker, SELECTION_ID } from '@/platform/blocker';
-import { useAppStore } from '@/store/app-store';
+import { useAppStore, useNow } from '@/store/app-store';
 
 import { splitSelection, type PickedItem } from '../../../modules/locked-apps';
 
@@ -72,6 +74,36 @@ function pickedCount(): number {
   }
 }
 
+/** How many items a selection from the picker holds. */
+function countOf(selection: string): number {
+  try {
+    const items = splitSelection(selection);
+    if (items.length > 0) return items.length;
+    const m = ScreenTime.activitySelectionMetadata({ activitySelectionToken: selection });
+    return (m?.applicationCount ?? 0) + (m?.categoryCount ?? 0) + (m?.webDomainCount ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+/** Why locked apps can't be taken off the list right now (null when they can), for screens. */
+export function useRemovalBlock(): 'locked' | 'emergency' | null {
+  const bank = useAppStore((s) => s.bank);
+  const now = useNow(60_000);
+  return removalBlock(bank, now);
+}
+
+/** Say why nothing was taken off the list (or why a reset, which lifts every lock, is refused). */
+export function tellRemovalBlocked(why: 'locked' | 'emergency', what: '뺄' | '초기화할' = '뺄'): void {
+  if (why === 'emergency') ask(`비상 열기를 쓴 날에는 ${what} 수 없어요`, '내일 다시 해 주세요.', [{ text: '확인' }]);
+  else ask(`잠겨 있을 때는 ${what} 수 없어요`, '운동하고 나서 다시 해 주세요.', [{ text: '확인' }]);
+}
+
+/** True when at least one app is picked. */
+export function hasPicked(): boolean {
+  return pickedCount() > 0;
+}
+
 /** The picked apps, always current across screens. */
 export function usePickedItems(): PickedItem[] {
   const rev = useSelectionRev((s) => s.rev);
@@ -102,8 +134,11 @@ export function clearPicked(): void {
  *
  * We save the result ourselves instead of letting the native "persisted" picker do it: that
  * one saves on a timer as it mounts and could overwrite the saved apps with an empty picker.
+ *
+ * With `keepWhileLocked`, apps can be added at any time but only come off the list when
+ * `removalBlock` allows it: what was picked before stays, and the person is told why.
  */
-export function useLockPicker() {
+export function useLockPicker({ keepWhileLocked = false }: { keepWhileLocked?: boolean } = {}) {
   const rev = useSelectionRev((s) => s.rev);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const count = useMemo(pickedCount, [rev]);
@@ -138,9 +173,19 @@ export function useLockPicker() {
     setTimeout(() => {
       const next = pending.current;
       const before = session?.initial ?? null;
+      const block = keepWhileLocked && before ? removalBlock(useAppStore.getState().bank, Date.now()) : null;
+      let kept = false;
       if (next !== undefined && next !== before) {
         try {
-          if (next) {
+          if (block) {
+            // Add what is new, keep what was there. More saved than the picker reported = something was unticked.
+            if (next) {
+              ScreenTime.union({ activitySelectionToken: before! }, { activitySelectionToken: next }, { persistAsActivitySelectionId: SELECTION_ID });
+              kept = pickedCount() > countOf(next);
+            } else {
+              kept = true;
+            }
+          } else if (next) {
             ScreenTime.setFamilyActivitySelectionId({ id: SELECTION_ID, familyActivitySelection: next });
           } else if (before) {
             // Everything unticked on purpose: store an empty selection.
@@ -158,8 +203,9 @@ export function useLockPicker() {
       setSaving(false);
       setClosedOnce(true);
       selectionChanged();
+      if (block && kept) tellRemovalBlocked(block);
     }, 700);
-  }, [session]);
+  }, [session, keepWhileLocked]);
 
   useEffect(() => {
     if (!session) return;

@@ -121,6 +121,16 @@ export function emergencyLeft(state: BankState, now: number): number {
   return Math.max(0, EMERGENCY_PER_DAY - used);
 }
 
+/**
+ * Why a locked app can't be taken off the list right now, or null when it can.
+ * Taking one off is the easy way around the lock, so it needs time that was earned:
+ * not while the apps are locked, and not on a day the emergency unlock was used.
+ */
+export function removalBlock(state: BankState, now: number): 'locked' | 'emergency' | null {
+  if (emergencyLeft(state, now) < EMERGENCY_PER_DAY) return 'emergency';
+  return state.balanceSec < 60 ? 'locked' : null;
+}
+
 export function applyEmergency(state: BankState, now: number): BankState {
   if (emergencyLeft(state, now) <= 0) {
     throw new BankError('EMERGENCY_USED', '오늘 비상 열기를 다 썼어요.');

@@ -14,6 +14,7 @@ import {
   emptyBank,
   EMERGENCY_GRANT_SEC,
   endSession,
+  removalBlock,
   startSession,
   streakDays,
   tick,
@@ -109,6 +110,21 @@ describe('timebank', () => {
     s = endSession(s, T0 + 61_500);
     expect(s.balanceSec).toBe(300 - 61);
     expect(s.session).toBeNull();
+  });
+
+  it('locked apps come off the list only with earned time', () => {
+    let s = emptyBank();
+    expect(removalBlock(s, T0)).toBe('locked');
+    s = { ...s, balanceSec: 59 };
+    expect(removalBlock(s, T0)).toBe('locked');
+    s = { ...s, balanceSec: 60 };
+    expect(removalBlock(s, T0)).toBeNull();
+    // The emergency unlock opens the apps, but not the list, for the rest of that day.
+    s = applyEmergency(emptyBank(), T0);
+    expect(removalBlock(s, T0)).toBe('emergency');
+    expect(removalBlock({ ...s, balanceSec: 3600 }, T0 + 1000)).toBe('emergency');
+    expect(removalBlock({ ...s, balanceSec: 3600 }, T0 + DAY)).toBeNull();
+    expect(removalBlock({ ...s, balanceSec: 0 }, T0 + DAY)).toBe('locked');
   });
 
   it('emergency unlock: once per day, resets next day', () => {

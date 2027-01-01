@@ -7,7 +7,8 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, H1, ListRow, Muted, Screen, Segmented, T, Toggle } from '@/components/ui';
 import { DIFFICULTIES, rateLabel } from '@/core/rates';
-import { clearPicked } from '@/features/lock/LockPicker';
+import { clearPicked, hasPicked, tellRemovalBlocked } from '@/features/lock/LockPicker';
+import { removalBlock } from '@/core/timebank';
 import { ask } from '@/platform/ask';
 import { blocker } from '@/platform/blocker';
 import { useAppStore } from '@/store/app-store';
@@ -51,7 +52,10 @@ export default function Settings() {
   const [taps, setTaps] = useState(0);
   const dev = taps >= 7;
 
-  const reset = () =>
+  const reset = () => {
+    // A reset lifts every lock, so it follows the same rule as taking an app off the list.
+    const block = hasPicked() ? removalBlock(useAppStore.getState().bank, Date.now()) : null;
+    if (block) return tellRemovalBlocked(block, '초기화할');
     ask('전부 지울까요?', '운동 기록과 설정이 지워지고, 잠근 앱도 모두 풀려요.', [
       { text: '취소', style: 'cancel' },
       {
@@ -65,6 +69,7 @@ export default function Settings() {
         },
       },
     ]);
+  };
 
   return (
     <Screen edges={['top']}>
