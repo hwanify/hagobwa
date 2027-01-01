@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { DEFAULT_LOCKED, type AppId } from '@/core/apps';
-import { currentPeriod, DEFAULT_LOCK_HOURS, type LockHours } from '@/core/lockHours';
+import { countsFrom, currentPeriod, DEFAULT_LOCK_HOURS, type LockHours } from '@/core/lockHours';
 import { firstOpenedAtFor } from '@/core/plan';
 import { repsNeeded, type Difficulty, type ExerciseId } from '@/core/rates';
 import {
@@ -252,17 +252,18 @@ async function syncOnce({ restart = true }: { restart?: boolean } = {}): Promise
   // and stopped counting, and the next period starts shielded. Set up the one that comes next.
   const edge = s.blockerEdge ?? 0;
   const stale = until < 0 || (until > 0 && now > until - 15 * 60_000) || (edge > 0 && now >= edge);
-  if (!restart && !stale && !trimmed) {
+  // Lock hours: also when iOS missed a start or an end, so what the screens say is true again.
+  if (!restart && !stale && !trimmed && !blocker.outOfStep(bank.balanceSec, s.lockHours)) {
     set({ bank, blockerCharged: Math.max(s.blockerCharged, used) });
     return;
   }
-  set({ bank, blockerSince: now, blockerCharged: 0 });
+  set({ bank, blockerSince: countsFrom(s.lockHours, now), blockerCharged: 0 });
   try {
     const hours = get().lockHours;
     const ends = await blocker.apply(get().onboarded ? bank.balanceSec : 0, repsNeeded(600, 'pushup', get().difficulty), hours);
     if (hours.on && lockHoursRefused()) {
       // iOS wouldn't take the schedule, so the apps are locked around the clock: say so instead of showing hours that aren't in force.
-      set({ lockHours: { ...hours, on: false }, blockerUntil: ends, blockerEdge: 0 });
+      set({ lockHours: { ...hours, on: false }, blockerSince: now, blockerUntil: ends, blockerEdge: 0 });
       ask('잠그는 시간을 적용하지 못했어요', '항상 잠그는 것으로 돌려놨어요.', [{ text: '확인' }]);
       return;
     }

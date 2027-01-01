@@ -56,6 +56,15 @@ export function currentPeriod(h: LockHours, now: number): { start: number; end: 
 }
 
 /**
+ * When use starts to count after a sync at `now`: right away, or at the next start when the
+ * period hasn't begun. Usage iOS reports for an earlier time can't be real.
+ */
+export function countsFrom(h: LockHours, now: number): number {
+  const p = currentPeriod(h, now);
+  return p && !p.inside ? p.start : now;
+}
+
+/**
  * Does `after` leave the apps open at a time `before` locked them? Loosening the hours is the
  * same way around the lock as taking an app off the list, so it follows the same rule.
  */
