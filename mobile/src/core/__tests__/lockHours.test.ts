@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { clockLabel, currentPeriod, hoursLabel, inLockTime, loosens, overnight, stepTime, type LockHours } from '../lockHours';
+import { clockLabel, countsFrom, currentPeriod, hoursLabel, inLockTime, loosens, overnight, stepTime, type LockHours } from '../lockHours';
 
 const at = (h: number, m = 0, day = 10) => new Date(2027, 0, day, h, m, 0, 0).getTime();
 const NIGHT: LockHours = { on: true, start: 22 * 60, end: 7 * 60 };
@@ -43,6 +43,12 @@ describe('lock hours', () => {
     expect(currentPeriod(NIGHT, at(7, 0, 11))).toEqual({ start: at(22, 0, 11), end: at(7, 0, 12), inside: false });
     expect(currentPeriod(WORK, at(12))).toEqual({ start: at(9), end: at(18), inside: true });
     expect(currentPeriod(WORK, at(20))).toEqual({ start: at(9, 0, 11), end: at(18, 0, 11), inside: false });
+  });
+
+  it('use counts from the next start, or from now', () => {
+    expect(countsFrom(NIGHT, at(15))).toBe(at(22));
+    expect(countsFrom(NIGHT, at(23))).toBe(at(23));
+    expect(countsFrom(OFF, at(15))).toBe(at(15));
   });
 
   it('a period that ends at midnight', () => {
