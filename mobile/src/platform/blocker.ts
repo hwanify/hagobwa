@@ -43,6 +43,11 @@ export interface AppBlocker {
    * `hours`: lock only during that daily period (off or missing = around the clock).
    */
   apply(balanceSec: number, reps10?: number, hours?: LockHours): Promise<number>;
+  /**
+   * Lock hours: the shield isn't what it should be right now, because iOS sent a start or an end
+   * late or not at all. The next apply puts it right. Always false around the clock.
+   */
+  outOfStep(balanceSec: number, hours: LockHours): boolean;
   /** One-line status for bug reports (empty when simulated). */
   diagnose(): string;
   /** Usage events iOS has reported for the current window (diagnostics). */
@@ -106,6 +111,7 @@ const simulated: AppBlocker = {
   async apply() {
     return 0;
   },
+  outOfStep: () => false,
   diagnose: () => '',
   eventCount: () => 0,
 };
@@ -267,8 +273,9 @@ function shortHash(text: string): string {
 
 /**
  * Lock hours: a schedule that repeats every day and acts by itself while 하고봐 is closed.
- *  - period starts -> shield the picked apps (skipped until `blockAfter`: the period that is
- *                     running, or the next one when charged time is waiting for it).
+ *  - period starts -> shield the picked apps, and again at midnight when the period runs past it
+ *                     (in case iOS missed the start). Skipped until `blockAfter`: the end of the
+ *                     period charged time is used in, since iOS can report its start late.
  *  - period ends   -> stop the usage monitor and lift the shield, so nothing is locked or
  *                     charged until the next period. (`endAfter` ignores the intervalDidEnd
  *                     that stopping a monitor reports.)
@@ -300,7 +307,7 @@ async function setHours(h: LockHours, token: string, plan: { blockAfter: number;
   if (!running) clearHours();
   // Actions before monitoring starts, so a callback that arrives right away already finds them.
   setHoursActions(HOURS_A, block(plan.blockAfter), split ? [] : open, block(plan.guardAfter));
-  if (split) setHoursActions(HOURS_B, [], open, block(plan.guardAfter));
+  if (split) setHoursActions(HOURS_B, block(plan.blockAfter), open, block(plan.guardAfter));
   if (running) return true;
 
   const guard = [{ eventName: HOURS_GUARD, familyActivitySelection: token, threshold: { minute: EMERGENCY_MIN }, includesPastActivity: false }];
@@ -391,6 +398,21 @@ const screenTime: AppBlocker = {
     return maxMin * 60;
   },
 
+  outOfStep(balanceSec, hours) {
+    const period = currentPeriod(hours, Date.now());
+    if (!period) return false;
+    try {
+      if (ScreenTime.getAuthorizationStatus() !== ScreenTime.AuthorizationStatus.approved || !this.hasSelection()) return false;
+      const locked = ScreenTime.isShieldActive();
+      if (!period.inside || balanceSec >= 60) return locked;
+      // Opened from the lock screen during this period: the guard locks it again after 5 minutes of use.
+      const emergencyAt = Number(ScreenTime.userDefaultsGet<number>('hagobwaEmergencyAt')) || 0;
+      return !locked && emergencyAt < period.start;
+    } catch {
+      return false;
+    }
+  },
+
   async apply(balanceSec, reps10 = 10, hours) {
     if (ScreenTime.getAuthorizationStatus() !== ScreenTime.AuthorizationStatus.approved) return 0;
     const token = ScreenTime.getFamilyActivitySelectionId(SELECTION_ID);
@@ -416,7 +438,7 @@ const screenTime: AppBlocker = {
     const endAfter = period ? period.end - 120_000 : 0;
     if (hours && period) {
       const ok = await setHours(hours, token, {
-        blockAfter: period.inside ? Date.now() + 5 * 60_000 : marks.length > 0 ? period.start + 5 * 60_000 : 0,
+        blockAfter: marks.length > 0 ? period.end : 0,
         guardAfter: marks.length > 0 ? period.end : 0,
         endAfter,
       });
