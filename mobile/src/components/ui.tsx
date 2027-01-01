@@ -67,9 +67,6 @@ export function T({ style, ...rest }: TProps) {
 export function H1(p: TProps) {
   return <T {...p} style={[styles.h1, p.style]} />;
 }
-export function H2(p: TProps) {
-  return <T {...p} style={[styles.h2, p.style]} />;
-}
 export function Muted(p: TProps) {
   return <T {...p} style={[styles.muted, p.style]} />;
 }
@@ -347,7 +344,6 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: 24, paddingBottom: 16, paddingTop: 8 },
   text: { color: colors.ink, fontFamily: font.family, fontSize: 15, ...KEEP_WORDS },
   h1: { fontSize: 28, fontWeight: '800', letterSpacing: -0.8, lineHeight: 36 },
-  h2: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
   muted: { color: colors.mute, fontSize: 15, lineHeight: 22 },
   // Numbers: the system face with fixed-width digits, so counts don't jitter as they change.
   mono: { fontWeight: '700', fontVariant: ['tabular-nums'] },
