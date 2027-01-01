@@ -151,26 +151,10 @@ export function todayReps(state: BankState, now: number): number {
   return repsBetween(state, s, addDays(s, 1));
 }
 
-export function weekReps(state: BankState, now: number): number {
-  const s = startOfWeek(now);
-  return repsBetween(state, s, addDays(s, 7));
-}
-
-export function weekEarnedSec(state: BankState, now: number): number {
-  const s = startOfWeek(now);
-  const e = addDays(s, 7);
-  return state.workouts.filter((w) => w.at >= s && w.at < e).reduce((n, w) => n + w.earnedSec, 0);
-}
-
 /** Reps for Mon..Sun of the current week. */
 export function weekSeries(state: BankState, now: number): number[] {
   const s = startOfWeek(now);
   return Array.from({ length: 7 }, (_, i) => repsBetween(state, addDays(s, i), addDays(s, i + 1)));
-}
-
-export function usageOnDay(state: BankState, ms: number): number {
-  const day = state.usage[dayKey(ms)] ?? {};
-  return Object.values(day).reduce((a, b) => a + b, 0);
 }
 
 /** Seconds used in locked apps between local midnights `from` and `to` (to exclusive). */
@@ -182,12 +166,6 @@ export function usageBetween(state: BankState, from: number, to: number): number
     if (day < from || day >= to) continue;
     for (const sec of Object.values(apps)) total += sec;
   }
-  return total;
-}
-
-export function weekUsageSec(state: BankState, weekStartMs: number): number {
-  let total = 0;
-  for (let i = 0; i < 7; i++) total += usageOnDay(state, addDays(weekStartMs, i));
   return total;
 }
 
